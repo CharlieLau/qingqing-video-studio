@@ -1,0 +1,89 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>一条视频的诞生 · 庆庆视频工作室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#183733;font:16px/1.8 system-ui,"Microsoft Yahei",sans-serif}main,header{width:min(1160px,94%);margin:auto}header,nav,.row,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;padding:21px 0}b{font-weight:700}small,.hint{font-size:14px;color:#516762}nav{gap:4px;border-bottom:1px solid #ccd6cd;margin-bottom:26px;padding-bottom:12px}button,input,textarea,select{font:inherit;border-radius:10px;border:1px solid #ccd6cd;color:inherit;padding:8px 13px;background:white;max-width:100%}button{cursor:pointer;font-size:15px;font-weight:600}button:hover{border-color:#12866c;background:#dff4e7}button.on,.go{background:#12594b;color:white;border-color:#12594b}button:focus-visible{outline:3px solid #ed995b}nav button{background:transparent;border:0;flex:auto;padding:9px 6px}
+article{display:grid;grid-template-columns:minmax(290px,42%) 1fr;gap:5%;align-items:start}.stage{background:#112c2b;border-radius:24px;padding:16px;text-align:center;color:#d0eee1;position:sticky;top:12px}.stage small{color:#c6ded6;display:block;margin-top:7px}video{height:min(61vh,610px);max-width:100%;display:block;margin:auto;border-radius:12px;background:#071919;aspect-ratio:9/16}section{min-width:0}h1{font-size:clamp(26px,3vw,40px);line-height:1.32;letter-spacing:-.03em;margin:8px 0 18px}h2{font-size:21px;line-height:1.45;margin:19px 0 8px}p{margin:10px 0 15px}.tag{font-size:13px;letter-spacing:.12em;font-weight:bold;color:#117058}.box,pre{border-radius:15px;background:white;padding:17px 20px;margin:15px 0;border:1px solid #dce3db}.box p:last-child{margin-bottom:0}.mint{background:#d9f2e5;border:0}.sand{background:#ffe9d2;border:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.8 inherit;font-family:inherit}footer{justify-content:space-between;padding:24px 0 55px;margin-top:20px;border-top:1px solid #dce3db}.row{gap:6px}label{display:block;font-weight:bold;margin-top:10px}input,textarea,select{width:100%;font-weight:400}textarea{height:85px;resize:vertical}#wide{max-width:890px;margin:auto}.track{display:flex;margin:6px 0;font-size:13px;text-align:center}.track span{padding:7px 0;background:#c4ebdb;border-radius:6px}.track .cut{background:#ffcda0}.track .sound{background:#d6defe}.error{color:#9b3517}a{color:#136453}summary{cursor:pointer;font-weight:bold}#clock{font-variant-numeric:tabular-nums}
+@media(max-width:730px){article{display:block}.stage{position:static;margin:0 0 18px;padding:10px}video{height:41vh}nav button{flex:1 0 22%;font-size:13px}nav{margin-bottom:12px}header{padding:12px 0}h1{font-size:26px}.box{padding:14px}button{padding:8px 10px}footer .go{flex:auto}}
+
+body{background:radial-gradient(ellipse at 85% 0,#ffe3c5,transparent 43%),radial-gradient(ellipse at 10% 75%,#d8ede0,transparent 48%),#fffaf0;min-height:100vh;color:#192f33}
+header b{font-size:20px;letter-spacing:.03em}header b:before{content:"▶";background:#ff673e;color:white;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:12px;transform:rotate(-8deg);margin-right:9px;font-size:16px}
+nav{background:#fff9;border-radius:18px;padding:6px;border:1px solid #2233331f}nav button.on{background:#192f33;color:white}.stage{background:radial-gradient(ellipse at 10% 10%,#416564,transparent 70%),#122d31;box-shadow:0 14px 32px #243c3526;padding:20px 12px 10px}.stage:before{content:'●  ON SET     /     09 : 16';display:block;color:#ffba82;font: bold 11px monospace;letter-spacing:.18em;margin-bottom:13px}.stage small{font:13px/2 monospace}.tag{color:#ae431e}h1{font-size:clamp(26px,3.2vw,43px);font-weight:900}.mark{background:linear-gradient(transparent 66%,#ffab82 66%,#ffab82 91%,transparent 91%)}.sand{background:#ffe2bf;box-shadow:inset 4px 0 #ff7344}.mint{background:#d5efdf}.go,#body>button:first-of-type,#wide .box>button:first-of-type{background:#f96238;border-color:#f96238;color:#1f2221;font-weight:750;padding:10px 19px}.go:hover,#body>button:hover{background:#ffc15f;color:#182f2f}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:9px 7px;border-radius:13px;background:#1b3034;margin-bottom:7px}.strip button{padding:0;position:relative;overflow:hidden;border-radius:6px;border:0;background:#0b191e;transition:.2s}.strip img{width:100%;aspect-ratio:0.73;object-fit:cover;display:block}.strip button:is(:hover,.sel){outline:3px solid #ff9261;transform:translateY(-5px)}.strip span{display:block;color:white;font:12px/1.8 monospace}.strip button:hover span{color:#ffab82}#wide{padding:14px}textarea:focus{outline:2px solid #ff8c61}.box{box-shadow:0 3px 0 #2034330a}.sand{border-left:5px solid #ff7344}
+@media(max-width:730px){header small{display:none}.strip span{font-size:10px}.stage{position:static}.strip{gap:3px}.stage:before{display:none}nav{margin-bottom:10px}header b{font-size:17px}#wide{padding:0}#body>button:first-of-type{padding:9px 12px}}
+</style>
+<header><b>庆庆视频工作室</b><small>《用 AI 搭建视频工作室》　/　互动试读 · V3</small><a href="https://github.com/CharlieLau/qingqing-video-studio">GitHub ↗</a></header>
+<main><nav></nav><article><div class=stage><video controls playsinline preload=metadata poster="media/cover.jpg"></video><small><span id=clock></span>　<span id=cap></span></small></div><section id=body></section></article><section id=wide hidden></section><footer></footer></main>
+<script>
+const $=s=>document.querySelector(s),v=$('video'),titles=['先看成片','定目标','拆分镜','分工协作','试剪一刀','审片返工','做我的方案','反馈'],data={},pad=n=>String(n).padStart(2,'0'),clock=x=>pad(Math.floor(x/60))+':'+pad(Math.floor(x%60))
+let page=0,end=0,idx=0
+v.ontimeupdate=()=>{$('#clock').textContent=clock(v.currentTime);if(end&&v.currentTime>=end){v.pause();end=0}}
+v.onerror=()=>$('#cap').textContent='请完整解压，保留 media 文件夹，使用 Chrome 或 Edge 打开。'
+function play(file,label,start=0,stop=0,auto=true){v.pause();end=stop;$('#clock').textContent=clock(start);$('#cap').textContent=label;if(file==='film'&&!start)v.poster='media/cover.jpg';else v.removeAttribute('poster');if(v.getAttribute('src')!=='media/'+file+'.mp4')v.src='media/'+file+'.mp4';v.currentTime=start;if(auto)v.play().catch(()=>{})}
+const btn=(l,a,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+a+'">'+l+'</button>',box=(s,c='')=>'<div class="box '+c+'">'+s+'</div>',head=(s,t)=>'<div class=tag>'+s+'</div><h1>'+t+'</h1>',row=(arr,fn)=>'<div class=row>'+arr.map((s,i)=>btn(s,fn+'('+i+')',idx===i)).join('')+'</div>'
+function go(n){page=n;idx=0;end=0;v.pause();$('nav').innerHTML=titles.map((s,i)=>btn(pad(i+1)+' '+s,'go('+i+')',n===i)).join('');$('article').hidden=n>=6;$('article').style.display=n>=6?'none':'';$('#wide').hidden=n<6;$('#wide').innerHTML='';$('#body').innerHTML='';$('footer').innerHTML=(n?btn('← 上一步','go('+(n-1)+')'):'<small>约 12–15 分钟 · 可随时跳转</small>')+(n<7?'<button class=go onclick="go('+(n+1)+')">下一步　'+titles[n+1]+' →</button>':btn('回到成片','go(0)'));steps[n]();window.scrollTo(0,0)}
+const shots=[
+[0,6.76,'新人难题','ask','顾客问，能不能打八折？','先让新人想一句回复。带着这个难题看软件，才知道接下来要找什么。','用授权形象和参考音生成片头，保留开口第一声。'],
+[6.76,13.92,'谁在说话','s1','能介绍一下你们的套餐吗？','先给手机，再给电脑。顾客在手机上问，客服在电脑上看建议。后面出现红字时，观众才知道是谁收到提醒。','复用演示环境的双端操作画面，按消息出现的顺序切。'],
+[13.92,28.84,'谁来发送','s2','这里有三条回复建议。','新人要知道哪条可以改。录屏里已经发出的消息如果紧跟“填入”，容易让人误会填入就是发送。','22.24 秒起定住操作前的画面，标明没演示点击结果。声音继续。'],
+[28.84,39.92,'核实价格','s3','跟这份价目表逐条核对。','只看到 19,800 还不够。看清标准版和每年，才有办法向顾客报价。','把模拟报价和价目表先后放大，避免两处数字同时争夺注意力。'],
+[39.92,46.4,'交代权限','red','客服不能直接答应。','让新人先知道门店的规则，接着看软件怎样把规则带到对话里。','复用原来的规则讲解，再回放实际询价。'],
+[46.4,58.76,'出现提醒','s5','下面这条建议，没替我答应降价。','先看提醒，再读建议。红字属于客服端，不能据此推断顾客会收到警告。','在 50.64 秒才切换标签，放大原文中能辨认的几个字。'],
+[58.76,68.84,'带走一句话','reply','您稍等，我先帮您问问，能申请什么优惠。','让新人有一句明天上班就能说的话。结束前不再塞进新功能。','重新生成人物收尾，留出读完结尾文字的时间。']]
+function shot(i,auto=true){idx=i;let [a,b,name,file,line,why,how]=shots[i];play('film',name,a,b,auto);$('#body').innerHTML=head('03 / 08　镜头设计','每一段画面，只解决一个疑问')+'<p>点时间码播放一段。再点“看素材”，比较成片增加了哪些解释。素材有些只有画面。</p>'+strip()+box('<b>'+a.toFixed(2)+' – '+b.toFixed(2)+' 秒</b><p>“'+line+'”</p>'+why+'<p><b>剪法</b>　'+how+'</p>','mint')+btn('看素材','sourceShot()')+' '+btn('回看这一段','shot(idx)')+'<p class=hint>分镜边界按本片叙事划分。素材仅供对照，个别段落还叠有独立旁白和图文。</p>'}
+function sourceShot(){play(shots[idx][3],'素材对照 · '+shots[idx][2])}
+
+const roles=[
+['导演','门店主管想让新人学会处理折扣请求。','先问新人最容易做错哪一步。用一句话写下看完应能做出的动作，再列出不讲的内容。','目标：新人能找到风险提醒，选择一句不越权的回复。暂时删去会话复盘。','人定选题。缺少明确受众时，先问清楚再拆任务。'],
+['素材','目标已定，手里有聊天录屏、报价表和客服端画面。','按事件登记画面。把能直接看见的事实和推断分两列。缺关键动作时写“缺素材”。','可以看见折扣提醒和三条建议。没有点击发送、收件端记录。','与脚本提纲并行整理素材。若脚本需要证明拦截，退给导演缩小承诺或补拍。'],
+['编剧','导演给出的目标 + 素材清单。','只写能被画面支持的台词，标明说话人。用一问一答结束，别把提醒写成系统承诺。','开头问“能不能打八折？”结尾说“我先帮您问问，能申请什么优惠。”','脚本定稿前核对事实。确定的台词交给生成服务，不允许它自行换词。'],
+['分镜','确认的台词和素材片段。','每句话配一个镜头，写出观众要看的位置、起止条件和可用素材。','镜头 05：先留在上一条报价，直到折扣提醒真正出现。再把“不得自行承诺”摘出来。','镜头是否适合由人判断。程序可检查时间段有没有越过源文件末尾。'],
+['制作','两句新口播 + 既有旁白和分镜。','只生成片头、片尾。把原片和回执交给剪辑，不重生中间的解说。','本机 H3 两次任务分别耗时 156.05 秒和 174.32 秒。两条原片各 158 帧，24 fps。','真实生成记录。耗时含轮询下载，不含剪辑。中间 51.48 秒解说来自既有项目。'],
+['剪辑','分镜、素材、口播和独立配乐。','按事件而非固定秒数切镜。遇到需要看字的地方，先预留时间，再拿手机尺寸复查。','成片按 25 fps 合成。第 1266 帧才换折扣标签，避免提前 16 帧指错消息。','本片实际用独立 Remotion 时间线和 FFmpeg。人定切点，程序渲染。'],
+['审片','需求单 + 最新成片 + 原始素材。','先用新人视角复述，再对照录屏。给出时间码、误解风险、局部修改和复验方法。','退回 19.48–22.24 秒。“详细版”不是按钮文字。改成屏幕提示，引导新人找“展开”。','只改受影响的一段，复查旁白、画面与字幕。最终交付由人确认。']]
+function role(i){idx=i;let [name,input,prompt,out,note]=roles[i],s=shots[[0,5,6,5,0,5,2][i]];play('film',name+' · 成片对应位置',s[0],s[1],false);$('#body').innerHTML=head('04 / 08　多 Agent 协作','一句需求怎样传到剪辑台？')+'<p>点一个角色，看看它收到什么、交出什么。分工和指令按案例复原，供你组织 AI 工作。本片没有七个 Agent 在后台自动接力。</p>'+row(roles.map(r=>r[0]),'role')+box('<b>收到</b>　'+input+'<p><b>给 AI 的指令</b>　'+prompt+'</p><b>交给下一步</b>　'+out,'mint')+note+'<p>'+btn('复制这一步的指令','copyText(roles[idx][2],this)')+' '+btn('看片中对应段落','v.play()')+'</p><details><summary>为什么不把工作全部交给同一个 AI？</summary><p>一个人用一个对话也能做。先把事实清单单独保存，写稿时引用它。审片时另开对话，只给需求、素材和片子，让它先独立复述。这样审片者不会因为看过编剧的解释，就替画面补充缺失的信息。发生分歧时，以原始录屏和复现实验为准。</p></details>'}
+function cut(i,auto=true){idx=i;play(['ask','insert','over'][i],['原始口播','插入 · 多出两秒','覆盖 · 原声连续'][i],0,0,auto)
+let track=(a,b,c,cls)=>'<div class=track>'+[a,b,c].map((l,j)=>'<span class="'+(j===1&&i===1||j===1&&!cls?'cut':cls)+'" style="flex:'+([3,2,i===1?3.58:1.58][j])+'">'+l+'</span>').join('')+'</div>'
+$('#body').innerHTML=head('05 / 08　剪辑实验','加两秒录屏，片子一定变长吗？')+'<p>先听原片。再依次点另外两版，听“打八折”之后，下一句什么时候开始。这里用片头做实验，和正式片头剪法不同。</p>'+row(['原片 6.58s','插入 8.58s','覆盖 6.58s'],'cut')+box('<b>画面</b>　<span class=hint>录屏版在第 3 秒换镜头</span>'+(i?track('口播','录屏','口播',''):'<div class=track><span style="flex:1">人物口播</span></div>')+'<b>声音</b>'+(i===1?track('人声','静音','人声','sound'):'<div class=track><span class=sound style="flex:1">原来的人声一直往前走</span></div>')+'<p>'+['先认清口播的节奏。人物问完八折，接着就说“你是刚来上班的客服”。','把画面和声音一起切开，塞入两秒静音录屏。后半句推迟了两秒。要让人专心读字，可以留出这样的空当。','把录屏放到上层，关掉录屏的声音。下面的人物仍在说话，录屏结束后，人脸重新露出来。适合边讲边演示。'][i]+'</p>')+box('<b>复制给你的 AI 剪辑助手</b><p id=instr>保留 ask.mp4 的原声和总时长。从第 3 秒开始，用 red.mp4 的第 1 至 3 秒覆盖人物画面。录屏静音。第 5 秒切回同一时刻的人物。导出后检查 158 帧是否完整，试听第二句有没有断。</p>'+btn('复制指令',"copyText(document.getElementById('instr').innerText,this)"),'sand')}
+function fix(i,auto=true){idx=i;let x=[['quote',0,0],['film',35.88,39.92],['film',19.48,26.32],['film',49.6,58]][i];play(x[0],'返工台',x[1],x[2],auto);$('#body').innerHTML=head('06 / 08　返工台','别只跟 AI 说“再自然一点”')+'<p>先看报价初剪。想象你得把标准版的价格报给客户，你读清计费周期了吗？</p>'+row(['报价初剪','报价复剪','找按钮','核实承诺'],'fix')+box(['初剪里报价很快就过去。看不清时，先定位观众漏掉的字段。切到复剪，看看多给两秒有什么用。','35.88 秒定住回复，37.96 秒换回价目表，再单列“标准版 ¥19,800 / 年”。改完让新人合上视频复述版本、金额和周期。这里用的是模拟价格。','初稿口播让人选“详细版”，界面上却写着“展开”。删去这句旁白，保留音乐，让屏幕提示指向实际按钮。画面说明不用重复放进口播字幕。','写稿的 AI 曾把客服助手的提醒写成“老板不批就发不出去”。录屏只拍到了提醒，没有人点发送。要保留拦截结论，就补拍受控发送和收件端结果，否则删掉这句。'][i],'mint')+'<h2>一条可以直接执行的返工意见</h2>'+box('50.00 秒还在显示上一条报价。把折扣标签推迟到 50.64 秒出现，其他镜头不动。回放前后一秒，确认标签跟着正确的消息走。','sand')+'<small>时间点 → 观众会误会什么 → 具体改法 → 怎样确认改对了</small>'}
+
+async function copyText(s,b){try{await navigator.clipboard.writeText(s);b.textContent='已复制 ✓'}catch{let a=document.createElement('textarea');document.body.append(a);a.value=s;a.select();let ok=document.execCommand('copy');a.remove();if(ok)b.textContent='已复制 ✓';else prompt('手动复制',s)}}
+function save(s,name){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',s],{type:'text/plain;charset=utf-8'}));a.download=name+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function fields(labels,offset){return labels.map((x,i)=>'<label>'+x[0]+'<textarea maxlength=500 id=q'+(i+offset)+' placeholder="'+x[1]+'" oninput="data[this.id]=this.value;invalidate()"></textarea></label>').join('')}
+function restore(){document.querySelectorAll('textarea').forEach(e=>e.value=data[e.id]||'')}
+function invalidate(){if($('#result'))$('#result').hidden=true}
+function plan(){let [p,a,g,m]=[0,1,2,3].map(i=>$('#q'+i).value.trim());if(!p||!a||!g){$('#error').textContent='请先填产品、受众和要记住的一件事。';return}$('#error').textContent='';let n=+$('#duration').value,t=[.12,.3,.68,.86].map(x=>Math.round(n*x)),has=/录屏|录像|视频/.test(m)&&!/(没有|无|缺|没拍)/.test(m)
+$('#result').hidden=false;$('#sheet').textContent=`《${p}》 · ${n} 秒视频制作单
+给谁看　${a}
+看完能复述　${g}
+素材盘点　${m||'待补拍'}
+
+建议分镜
+0–${t[0]} 秒　拍出${a}遇到问题的瞬间，先问一句他们会问的话。
+${t[0]}–${t[1]} 秒　交代操作前的状态。只介绍与“${g}”有关的入口。
+${t[1]}–${t[2]} 秒　${has?'从现有录屏找到关键操作和对应结果，用画面覆盖讲解，保留人声。':'先补拍从操作到结果的连续录屏。只有截图时用静帧标明示意，避免声称已完成操作。'}
+${t[2]}–${t[3]} 秒　放大一处能证明结果的细节，按正常速度试读。
+${t[3]}–${n} 秒　回到开头的问题，给出一个观众能照做的下一步。
+
+交给 AI
+导演先把“${g}”拆成可见动作。素材助手按时间码列证据，缺的列成补拍清单。编剧逐句标出来源。剪辑只用确认过的片段，保留原始文件，另存初剪。
+审片时另开会话，请它看成片后复述产品做了什么，列出没有画面支持的台词。
+
+交付检查
+□ 能看到操作前、关键动作和操作后吗？
+□ 关掉声音，关键字读得完吗？戴耳机听，接缝有没有断字？
+□ 请一位目标观众复述。与预期不符时，先改最容易误会的一镜。
+□ 审过的版本与要发送的文件一致吗？`;$('#result').scrollIntoView({behavior:'smooth'})}
+function strip(){return '<div class=strip>'+shots.map((s,i)=>'<button aria-label="'+s[2]+'" class="'+(page===2&&idx===i?'sel':'')+'" onclick="jump('+i+')"><img alt="" src="media/'+i+'.jpg"><span>'+clock(s[0])+'</span></button>').join('')+'</div>'}
+function jump(i){if(page!==2)go(2);shot(i)}
+const steps=[
+()=>{play('film','这单，能打八折吗？ · 01:09',0,0,false);$('#body').innerHTML=head('01 / 08　跟着一条真实作品走','给 AI 一句话，<br>怎样做成一条<span class=mark>产品演示</span>？')+box('“我做了一个客服助手。帮我录一条视频，让刚入职的客服知道，碰到顾客要打八折该怎么回。”','sand')+'<p>我是庆庆。先看我交出的 69 秒成片，再一起拆开它。你会看到我删了什么、哪些活交给了 AI，以及为什么有一句旁白值得重剪。</p>'+btn('▶　播放成片','playFilm()')+'<h2>想从哪一镜开始？</h2>'+strip()+'<small>点任一画面，跳到这段的剪辑说明。最后能带走一份自己产品的制作单。</small>'},
+()=>{play('film','从第 46 秒看起',46.4,58,false);$('#body').innerHTML=head('02 / 08　从需求到制作单','观众明天上班时，要用上哪一句？')+'<p>绿泡泡是给客服用的 AI 助手。你有聊天记录、价目表、回复建议和复盘功能。只有一分钟，怎么选？</p>'+box('<b>先删一个题目</b><p>“一分钟看懂所有功能”要在几个窗口之间来回跳。对新人来说，更急的是顾客正在等回复。</p><b>再放弃一个没有证据的标题</b><p>“未经审批能发出八折报价吗？”手里没有按下发送键后的录屏。这个问题要留到补拍之后再答。</p>')+box('<b>最后留下的制作单</b><p>给新客服看。顾客要折扣时，先看权限提醒，再选一句没有擅自承诺价格的回复。</p>验收时关掉视频，请新人直接回一句。能说出“我先帮您问问能申请什么优惠”，目标就达到了。','mint')+btn('▶　看提醒是怎么出现的','v.play()')},
+()=>shot(0,false),()=>role(0),()=>cut(0,false),()=>fix(0,false),
+()=>{$('#wide').innerHTML=head('07 / 08　你的剪辑台','把你的产品带进来')+'<p>填四行，带走一份可以直接交给 AI 的制作初稿。浏览器内模板按时长和素材类型展开，不会读取你的文件或调用模型。</p>'+box(fields([['产品','会议纪要助手'],['给谁看','每周开项目会的负责人'],['看完希望他记住什么','散会后可以按负责人核对待办'],['已有素材（可留空）','一段操作录屏、两张结果截图']],0)+'<label>时长<select id=duration onchange="data.duration=this.value;invalidate()"><option>60</option><option>30</option><option>90</option></select></label><p id=error class=error></p>'+btn('生成制作单','plan()')+' '+btn('试用会议示例','sample()'))+'<div id=result hidden><pre id=sheet></pre>'+btn('复制制作单','copySheet(this)')+' '+btn('下载 TXT','saveSheet()')+'</div>';restore();$('#duration').value=data.duration||60},
+()=>{$('#wide').innerHTML=head('08 / 08　试读回信','这次拆片，哪一步值得留下？')+'<p>四项都可跳过。只导出这里填写的回答，不包含制作单，不自动发送。关闭或刷新后内容会清空。</p>'+box(fields([['看完后，你会怎么向同事解释这条片是怎样做出来的？','还没想明白的地方也可以写'],['哪一步最想继续学？','也可以说哪一段想跳过'],['明天给自己的产品录演示，还缺什么？','素材、流程、判断方法，或其他'],['完整小册含源码、素材、制作流程和协作方法，你愿意付多少钱？为什么？','暂时不想买也请直说']],4)+btn('导出反馈 TXT','feedback()'))+'<small>只在你愿意时把导出文件交给邀请人。聊天工具可能显示你的身份。</small>';restore()}]
+function sample(){['会议纪要助手','每周开项目会的负责人','散会后可以按负责人核对待办','一段操作录屏、两张结果截图'].forEach((s,i)=>data['q'+i]=$('#q'+i).value=s);plan()}
+function copySheet(b){copyText($('#sheet').textContent,b)}
+function saveSheet(){save($('#sheet').textContent,'视频制作单')}
+function feedback(){save(['制作流程复述','想继续学','还缺什么','付费与理由'].map((s,i)=>s+'　'+(data['q'+(4+i)]||'未填写')).join('\n\n'),'试读体验V2反馈')}
+function playFilm(){v.currentTime=0;v.play()}
+go(0)
+</script>
