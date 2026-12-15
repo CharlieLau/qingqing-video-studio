@@ -13,7 +13,7 @@ nav{background:#fff9;border-radius:18px;padding:6px;border:1px solid #2233331f}n
 <header><b>庆庆视频工作室</b><small>《用 AI 搭建视频工作室》　/　互动试读 · V3</small><a href="https://github.com/CharlieLau/qingqing-video-studio">GitHub ↗</a></header>
 <main><nav></nav><article><div class=stage><video controls playsinline preload=metadata poster="media/cover.jpg"></video><small><span id=clock></span>　<span id=cap></span></small></div><section id=body></section></article><section id=wide hidden></section><footer></footer></main>
 <script>
-const $=s=>document.querySelector(s),v=$('video'),titles=['先看成片','定目标','拆分镜','分工协作','试剪一刀','审片返工','做我的方案','反馈'],data={},pad=n=>String(n).padStart(2,'0'),clock=x=>pad(Math.floor(x/60))+':'+pad(Math.floor(x%60))
+const $=s=>document.querySelector(s),v=$('video'),titles=['从这里开始','定目标','拆分镜','分工协作','试剪一刀','审片返工','生成制作单','交试读反馈'],data={},pad=n=>String(n).padStart(2,'0'),clock=x=>pad(Math.floor(x/60))+':'+pad(Math.floor(x%60))
 let page=0,end=0,idx=0
 v.ontimeupdate=()=>{$('#clock').textContent=clock(v.currentTime);if(end&&v.currentTime>=end){v.pause();end=0}}
 v.onerror=()=>$('#cap').textContent='请完整解压，保留 media 文件夹，使用 Chrome 或 Edge 打开。'
@@ -39,7 +39,9 @@ const roles=[
 ['制作','两句新口播 + 既有旁白和分镜。','只生成片头、片尾。把原片和回执交给剪辑，不重生中间的解说。','本机 H3 两次任务分别耗时 156.05 秒和 174.32 秒。两条原片各 158 帧，24 fps。','真实生成记录。耗时含轮询下载，不含剪辑。中间 51.48 秒解说来自既有项目。'],
 ['剪辑','分镜、素材、口播和独立配乐。','按事件而非固定秒数切镜。遇到需要看字的地方，先预留时间，再拿手机尺寸复查。','成片按 25 fps 合成。第 1266 帧才换折扣标签，避免提前 16 帧指错消息。','本片实际用独立 Remotion 时间线和 FFmpeg。人定切点，程序渲染。'],
 ['审片','需求单 + 最新成片 + 原始素材。','先用新人视角复述，再对照录屏。给出时间码、误解风险、局部修改和复验方法。','退回 19.48–22.24 秒。“详细版”不是按钮文字。改成屏幕提示，引导新人找“展开”。','只改受影响的一段，复查旁白、画面与字幕。最终交付由人确认。']]
-function role(i){idx=i;let [name,input,prompt,out,note]=roles[i],s=shots[[0,5,6,5,0,5,2][i]];play('film',name+' · 成片对应位置',s[0],s[1],false);$('#body').innerHTML=head('04 / 08　多 Agent 协作','一句需求怎样传到剪辑台？')+'<p>点一个角色，看看它收到什么、交出什么。分工和指令按案例复原，供你组织 AI 工作。本片没有七个 Agent 在后台自动接力。</p>'+row(roles.map(r=>r[0]),'role')+box('<b>收到</b>　'+input+'<p><b>给 AI 的指令</b>　'+prompt+'</p><b>交给下一步</b>　'+out,'mint')+note+'<p>'+btn('复制这一步的指令','copyText(roles[idx][2],this)')+' '+btn('看片中对应段落','v.play()')+'</p><details><summary>为什么不把工作全部交给同一个 AI？</summary><p>一个人用一个对话也能做。先把事实清单单独保存，写稿时引用它。审片时另开对话，只给需求、素材和片子，让它先独立复述。这样审片者不会因为看过编剧的解释，就替画面补充缺失的信息。发生分歧时，以原始录屏和复现实验为准。</p></details>'}
+const handoffs=['交给编剧和素材助手一份简报，写明受众、看完能做的动作、不能承诺的结果和验收方法。','交给编剧一张证据表。逐条列文件、起止时间、画面事实和缺拍项。没拿到原片就标待核实，不编时间码。','交给分镜师一份逐句口播稿。每句带编号和对应证据，缺证据的标待确认。','交给剪辑师一张分镜表。每行写镜号、台词、画面来源、切入切出条件和声音处理。','交给剪辑师每条原片和生成记录。列出实际文件名、时长、帧率和失败项。没有生成工具时只给拍摄清单。','交给审片人一版带版本号的初剪和时间线。无法导出视频时只交剪辑清单，注明尚未渲染。','交给负责人一份审片意见。逐项列时间码、观众可能误会什么、改法和复验步骤，最后给出建议通过或退回的理由。']
+function rolePrompt(i){return ['你负责'+roles[i][0]+'。目标是教新客服处理顾客的八折请求。',roles[i][1],roles[i][2],handoffs[i],'只依据我随消息提供的资料。资料不足时先列出缺少的文件，不能声称已完成未执行的操作。'].join('\n')}
+function role(i){idx=i;let [name,input,prompt,out,note]=roles[i],s=shots[[0,5,6,5,0,5,2][i]];play('film',name+' · 成片对应位置',s[0],s[1],false);$('#body').innerHTML=head('04 / 08　多 Agent 协作','一句需求怎样传到剪辑台？')+'<p>点一个角色，看看它收到什么、交出什么。分工和指令按案例复原，供你组织 AI 工作。本片没有七个 Agent 在后台自动接力。</p>'+row(roles.map(r=>r[0]),'role')+box('<b>收到</b>　'+input+'<p><b>给 AI 的指令</b>　'+prompt+'</p><b>交付要求</b>　'+handoffs[i]+'<p><b>案例节选</b>　'+out+'</p>','mint')+note+'<p>'+btn('复制这一步的指令','copyText(rolePrompt(idx),this)')+' '+btn('看片中对应段落','v.play()')+'</p><details><summary>为什么不把工作全部交给同一个 AI？</summary><p>一个人用一个对话也能做。先把事实清单单独保存，写稿时引用它。审片时另开对话，只给需求、素材和片子，让它先独立复述。这样审片者不会因为看过编剧的解释，就替画面补充缺失的信息。发生分歧时，以原始录屏和复现实验为准。</p></details>'}
 function cut(i,auto=true){idx=i;play(['ask','insert','over'][i],['原始口播','插入 · 多出两秒','覆盖 · 原声连续'][i],0,0,auto)
 let track=(a,b,c,cls)=>'<div class=track>'+[a,b,c].map((l,j)=>'<span class="'+(j===1&&i===1||j===1&&!cls?'cut':cls)+'" style="flex:'+([3,2,i===1?3.58:1.58][j])+'">'+l+'</span>').join('')+'</div>'
 $('#body').innerHTML=head('05 / 08　剪辑实验','加两秒录屏，片子一定变长吗？')+'<p>先听原片。再依次点另外两版，听“打八折”之后，下一句什么时候开始。这里用片头做实验，和正式片头剪法不同。</p>'+row(['原片 6.58s','插入 8.58s','覆盖 6.58s'],'cut')+box('<b>画面</b>　<span class=hint>录屏版在第 3 秒换镜头</span>'+(i?track('口播','录屏','口播',''):'<div class=track><span style="flex:1">人物口播</span></div>')+'<b>声音</b>'+(i===1?track('人声','静音','人声','sound'):'<div class=track><span class=sound style="flex:1">原来的人声一直往前走</span></div>')+'<p>'+['先认清口播的节奏。人物问完八折，接着就说“你是刚来上班的客服”。','把画面和声音一起切开，塞入两秒静音录屏。后半句推迟了两秒。要让人专心读字，可以留出这样的空当。','把录屏放到上层，关掉录屏的声音。下面的人物仍在说话，录屏结束后，人脸重新露出来。适合边讲边演示。'][i]+'</p>')+box('<b>复制给你的 AI 剪辑助手</b><p id=instr>保留 ask.mp4 的原声和总时长。从第 3 秒开始，用 red.mp4 的第 1 至 3 秒覆盖人物画面。录屏静音。第 5 秒切回同一时刻的人物。导出后检查 158 帧是否完整，试听第二句有没有断。</p>'+btn('复制指令',"copyText(document.getElementById('instr').innerText,this)"),'sand')}
@@ -63,8 +65,14 @@ ${t[1]}–${t[2]} 秒　${has?'从现有录屏找到关键操作和对应结果�
 ${t[2]}–${t[3]} 秒　放大一处能证明结果的细节，按正常速度试读。
 ${t[3]}–${n} 秒　回到开头的问题，给出一个观众能照做的下一步。
 
-交给 AI
-导演先把“${g}”拆成可见动作。素材助手按时间码列证据，缺的列成补拍清单。编剧逐句标出来源。剪辑只用确认过的片段，保留原始文件，另存初剪。
+给 AI 的任务（复制整份制作单，连同你愿意提供的素材一起发送）
+请为《${p}》写一份 ${n} 秒的产品演示脚本，让${a}看完能说出“${g}”。
+请按顺序交付以下三项。
+1. 一张分镜表。每行标明起止秒数、可直接念的台词、画面、素材文件和声音处理。总长须为 ${n} 秒。
+2. 一份补拍清单。每项写清楚从哪个动作录到什么结果。未实际看到的素材标为待核实。
+3. 一份审片清单。列出观众要看清的字、听懂的动作和不能夸大的承诺。
+
+如果拆给多个助手，导演先把“${g}”拆成可见动作。素材助手按时间码列证据，缺的列成补拍清单。编剧逐句标出来源。剪辑只用确认过的片段，保留原始文件，另存初剪。
 审片时另开会话，请它看成片后复述产品做了什么，列出没有画面支持的台词。
 
 交付检查
@@ -75,15 +83,15 @@ ${t[3]}–${n} 秒　回到开头的问题，给出一个观众能照做的下�
 function strip(){return '<div class=strip>'+shots.map((s,i)=>'<button aria-label="'+s[2]+'" class="'+(page===2&&idx===i?'sel':'')+'" onclick="jump('+i+')"><img alt="" src="media/'+i+'.jpg"><span>'+clock(s[0])+'</span></button>').join('')+'</div>'}
 function jump(i){if(page!==2)go(2);shot(i)}
 const steps=[
-()=>{play('film','这单，能打八折吗？ · 01:09',0,0,false);$('#body').innerHTML=head('01 / 08　跟着一条真实作品走','给 AI 一句话，<br>怎样做成一条<span class=mark>产品演示</span>？')+box('“我做了一个客服助手。帮我录一条视频，让刚入职的客服知道，碰到顾客要打八折该怎么回。”','sand')+'<p>我是庆庆。先看我交出的 69 秒成片，再一起拆开它。你会看到我删了什么、哪些活交给了 AI，以及为什么有一句旁白值得重剪。</p>'+btn('▶　播放成片','playFilm()')+'<h2>想从哪一镜开始？</h2>'+strip()+'<small>点任一画面，跳到这段的剪辑说明。最后能带走一份自己产品的制作单。</small>'},
+()=>{play('film','这单，能打八折吗？ · 01:09',0,0,false);$('#body').innerHTML=head('《用 AI 搭建视频工作室》　互动试读 · 约 12 分钟','跟着一条成片，学会给 AI<br>写一份<span class=mark>视频制作单</span>')+'<p>假设你开发了一个客服助手，要拍一条培训视频。顾客问能不能打八折，你希望新客服看完就知道怎么回。哪些画面必须拍？哪些话不能让 AI 编？</p>'+btn('▶　先看 69 秒成片','playFilm()')+' '+btn('直接试做我的方案','go(6)')+box('<b>这次只做三件事</b><p>① 看完短片，留意红字出现时，谁能看见它。<br>② 点下方一张图，看原素材怎么剪成这一镜。<br>③ 到第 07 步填自己的产品，或用现成示例，下载制作单。</p><b>如果你受邀试读</b>，请到第 08 步填写感受，导出一份反馈 TXT 发给邀请人。制作单自己留着，不用交视频、代码或客户资料。','mint')+strip()+'<small>第 02～06 步可选读。页面不调用 AI，也不自动出片。</small>'},
 ()=>{play('film','从第 46 秒看起',46.4,58,false);$('#body').innerHTML=head('02 / 08　从需求到制作单','观众明天上班时，要用上哪一句？')+'<p>绿泡泡是给客服用的 AI 助手。你有聊天记录、价目表、回复建议和复盘功能。只有一分钟，怎么选？</p>'+box('<b>先删一个题目</b><p>“一分钟看懂所有功能”要在几个窗口之间来回跳。对新人来说，更急的是顾客正在等回复。</p><b>再放弃一个没有证据的标题</b><p>“未经审批能发出八折报价吗？”手里没有按下发送键后的录屏。这个问题要留到补拍之后再答。</p>')+box('<b>最后留下的制作单</b><p>给新客服看。顾客要折扣时，先看权限提醒，再选一句没有擅自承诺价格的回复。</p>验收时关掉视频，请新人直接回一句。能说出“我先帮您问问能申请什么优惠”，目标就达到了。','mint')+btn('▶　看提醒是怎么出现的','v.play()')},
 ()=>shot(0,false),()=>role(0),()=>cut(0,false),()=>fix(0,false),
-()=>{$('#wide').innerHTML=head('07 / 08　你的剪辑台','把你的产品带进来')+'<p>填四行，带走一份可以直接交给 AI 的制作初稿。浏览器内模板按时长和素材类型展开，不会读取你的文件或调用模型。</p>'+box(fields([['产品','会议纪要助手'],['给谁看','每周开项目会的负责人'],['看完希望他记住什么','散会后可以按负责人核对待办'],['已有素材（可留空）','一段操作录屏、两张结果截图']],0)+'<label>时长<select id=duration onchange="data.duration=this.value;invalidate()"><option>60</option><option>30</option><option>90</option></select></label><p id=error class=error></p>'+btn('生成制作单','plan()')+' '+btn('试用会议示例','sample()'))+'<div id=result hidden><pre id=sheet></pre>'+btn('复制制作单','copySheet(this)')+' '+btn('下载 TXT','saveSheet()')+'</div>';restore();$('#duration').value=data.duration||60},
-()=>{$('#wide').innerHTML=head('08 / 08　试读回信','这次拆片，哪一步值得留下？')+'<p>四项都可跳过。只导出这里填写的回答，不包含制作单，不自动发送。关闭或刷新后内容会清空。</p>'+box(fields([['看完后，你会怎么向同事解释这条片是怎样做出来的？','还没想明白的地方也可以写'],['哪一步最想继续学？','也可以说哪一段想跳过'],['明天给自己的产品录演示，还缺什么？','素材、流程、判断方法，或其他'],['完整小册含源码、素材、制作流程和协作方法，你愿意付多少钱？为什么？','暂时不想买也请直说']],4)+btn('导出反馈 TXT','feedback()'))+'<small>只在你愿意时把导出文件交给邀请人。聊天工具可能显示你的身份。</small>';restore()}]
+()=>{$('#wide').innerHTML=head('07 / 08　你的剪辑台','给自己的产品做一份拍摄计划')+'<p>填前三项，或点“试用会议示例”。你会得到一份含分镜、素材清单和验收要求的 TXT。下载留给自己，或整份复制到 AI 对话里，让它写出脚本。浏览器内模板按时长和素材类型展开，不会读取你的文件或调用模型。</p>'+box(fields([['产品','会议纪要助手'],['给谁看','每周开项目会的负责人'],['看完希望他记住什么','散会后可以按负责人核对待办'],['已有素材（可留空）','一段操作录屏、两张结果截图']],0)+'<label>时长<select id=duration onchange="data.duration=this.value;invalidate()"><option>60</option><option>30</option><option>90</option></select></label><p id=error class=error></p>'+btn('生成制作单','plan()')+' '+btn('试用会议示例','sample()'))+'<div id=result hidden><pre id=sheet></pre>'+btn('复制整份 Prompt','copySheet(this)')+' '+btn('下载制作单 TXT','saveSheet()')+' '+btn('去填试读反馈 →','go(7)')+'</div>';restore();$('#duration').value=data.duration||60},
+()=>{$('#wide').innerHTML=head('08 / 08　试读回信','试读结束，给邀请人一份反馈')+'<p>请至少写下一个你学会的做法，或一处你看不懂的地方。点击下方按钮，把下载的「试读体验V2反馈.txt」发给邀请人。无需上交制作单。页面不会自动发送，刷新后输入会清空。</p>'+box(fields([['看完后，你会怎么向同事解释这条片是怎样做出来的？','还没想明白的地方也可以写'],['哪一步最想继续学？','也可以说哪一段想跳过'],['明天给自己的产品录演示，还缺什么？','素材、流程、判断方法，或其他'],['完整小册含源码、素材、制作流程和协作方法，你愿意付多少钱？为什么？','暂时不想买也请直说']],4)+btn('导出反馈 TXT','feedback()'))+'<small>只在你愿意时把导出文件交给邀请人。聊天工具可能显示你的身份。</small>';restore()}]
 function sample(){['会议纪要助手','每周开项目会的负责人','散会后可以按负责人核对待办','一段操作录屏、两张结果截图'].forEach((s,i)=>data['q'+i]=$('#q'+i).value=s);plan()}
 function copySheet(b){copyText($('#sheet').textContent,b)}
 function saveSheet(){save($('#sheet').textContent,'视频制作单')}
-function feedback(){save(['制作流程复述','想继续学','还缺什么','付费与理由'].map((s,i)=>s+'　'+(data['q'+(4+i)]||'未填写')).join('\n\n'),'试读体验V2反馈')}
+function feedback(){if(![4,5,6,7].some(i=>data['q'+i]?.trim())){alert('请先写下一条反馈。');return}save(['制作流程复述','想继续学','还缺什么','付费与理由'].map((s,i)=>s+'　'+(data['q'+(4+i)]||'未填写')).join('\n\n'),'试读体验V2反馈')}
 function playFilm(){v.currentTime=0;v.play()}
 go(0)
 </script>
