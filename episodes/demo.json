@@ -1,0 +1,16 @@
+{
+  "template": "product",
+  "topic": "绿泡泡 AI 客服助手",
+  "title": "客户问八折，谁来提醒新人？",
+  "line": "客户刚问能不能打八折，客服这边就出现了一行红字提醒。",
+  "speaker": "demo.mp4",
+  "screen": "reminder.mp4",
+  "trim": 24,
+  "focus": {
+    "from": 48,
+    "to": 66,
+    "scale": 1.45,
+    "rate": 0.65,
+    "origin": "45% 40%"
+  }
+}

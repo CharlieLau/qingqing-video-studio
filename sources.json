@@ -1,0 +1,26 @@
+[
+  {
+    "id": "A",
+    "event": "repair",
+    "origin": true,
+    "text": "练习项目修复了一处解析错误。Agent 修改代码，运行测试，根据报错再改。第一次测试没过，第二次通过。"
+  },
+  {
+    "id": "B",
+    "event": "repair",
+    "origin": false,
+    "text": "转述 A 的修复记录。作者猜测，以后所有故障都能自动解决。"
+  },
+  {
+    "id": "C",
+    "event": "tools",
+    "origin": true,
+    "text": "工具服务示例先用 tools/list 查询有哪些工具，再决定是否调用。列表里有工具不代表已经调用成功。"
+  },
+  {
+    "id": "D",
+    "event": "discount",
+    "origin": true,
+    "text": "绿泡泡实拍记录。客户问能不能打八折，客服端出现红字提醒。没有尝试发送。"
+  }
+]

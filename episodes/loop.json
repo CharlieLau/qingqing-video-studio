@@ -1,0 +1,10 @@
+{
+  "template": "tech",
+  "topic": "Harness",
+  "title": "测试没过，下一步呢？",
+  "line": "测试没过，先把这条报错交还给模型，再让它改一次。",
+  "speaker": "loop.mp4",
+  "figure": "test-loop.png",
+  "code": "",
+  "trim": 0
+}

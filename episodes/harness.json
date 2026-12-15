@@ -1,0 +1,11 @@
+{
+  "template": "tech",
+  "topic": "Harness",
+  "title": "代码改完了，怎么知道改对了？",
+  "line": "代码改完了，怎么知道改对了？让它自己跑一遍测试。",
+  "speaker": "harness.mp4",
+  "code": "python -m pytest",
+  "figure": "",
+  "trim": 24,
+  "caption": "看测试结果，再决定下一步"
+}

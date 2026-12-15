@@ -1,0 +1,12 @@
+{
+  "id": "tech",
+  "name": "技术分享卡片",
+  "description": "适合技术概念讲解、代码演示与架构图解说，上方标题与代码/图卡，下方数字人口播。",
+  "component": "Tech",
+  "required_fields": ["topic", "title", "line", "speaker"],
+  "one_of_fields": ["code", "figure"],
+  "optional_fields": ["trim"],
+  "defaults": {
+    "trim": 0
+  }
+}
