@@ -145,6 +145,10 @@ def upload(kind,raw):
         f.replace(dest)
     return key
 def action(op,p):
+    if op=='performance':
+        from take_review import review_job
+        return review_job(p)
+
     if op=='meta':return meta()
     if op=='health':
         import h3
