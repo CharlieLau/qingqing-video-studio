@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>这一停，像在想什么？ · 庆庆声音实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#202c2e;font:16px/1.7 "Microsoft YaHei UI","PingFang SC",sans-serif}main{max-width:830px;margin:auto;padding:32px 22px 56px}header,.line,.strip,footer{display:flex;align-items:center;gap:12px}header{border-bottom:1px solid #cfcfc6;padding-bottom:17px;justify-content:space-between}header b{letter-spacing:.05em}header b:before{content:"";display:inline-block;width:10px;height:15px;border-inline:4px solid #d55330;margin-right:11px;vertical-align:-1px}small,.minor{color:#586664;font-size:14px}h1{font-size:clamp(28px,4.8vw,40px);letter-spacing:-.035em;line-height:1.28;margin:32px 0 14px}p{margin:10px 0 18px}em{color:#aa3b20;font-style:normal}blockquote{margin:24px 0;background:#163a36;color:#fff;border-radius:15px;padding:26px 24px;font-size:clamp(18px,3.8vw,28px);font-weight:bold;text-align:center}blockquote span{display:inline-block;width:1.3em;border-top:2px dashed #ffc08a;vertical-align:middle;margin:0 .3em}button,select,input{font:inherit;border:1px solid #cbcfc7;background:white;color:inherit;border-radius:10px;padding:9px 14px}button,select{cursor:pointer}button:hover{border-color:#197260}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e79060}button[disabled]{opacity:.48;cursor:default}.line{margin:10px 0;padding:11px 14px;background:white;border:1px solid #e0e1d8;border-radius:13px}.line b{font-size:20px;width:29px}.line button{min-width:92px;background:#e8f2ec;color:#164b40;border:0;font-weight:bold}.line button.on{background:#194b43;color:#fff}input{min-width:0;flex:1;border:0;border-radius:0;border-bottom:1px solid #ccc;padding:6px 2px;background:transparent}.strip{margin:22px 0;flex-wrap:wrap}.strip label{flex:1;min-width:195px}select{width:100%;margin-top:5px}footer{flex-wrap:wrap;margin:20px 0}#reveal{color:white;background:#164b40;padding:12px 22px;border:0;font-weight:bold}section{margin:25px 0 0;border-top:1px solid #cecfc9;padding-top:16px}section h2{margin:5px 0 12px;font-size:21px}.result{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;margin:10px 0;font-variant-numeric:tabular-nums}.result span{display:block;background:#db6037;height:12px;border-radius:3px}.result small{min-width:142px}strong{color:#164b40}#state{min-height:24px}.line .tag{font-size:12px;color:#50635c;min-width:36px}#control{margin:9px 0}audio{display:block;width:100%} @media(max-width:540px){main{padding:20px 16px 38px}.line{flex-wrap:wrap;gap:9px}.line input{flex-basis:100%}.line .tag{margin-left:auto}blockquote{padding:17px 8px}header small{font-size:12px}.strip{gap:10px}.strip label{min-width:100%}.result small{min-width:0}h1{margin-top:25px}}
+</style>
+<main>
+<header><b>庆庆声音实验室</b><small>第 04 课　/　停顿</small></header>
+<h1>这一停，像在想什么？</h1>
+<p>同一个人，同一次录音。把“太好了”后面的气口剪成三种长度。<em>先听完，再看数字。</em></p>
+<blockquote>太好了<span></span>明天又要上班了。</blockquote>
+<div id="tracks"></div>
+<div class="strip"><label>哪版最像自然接话？<select id="ease"></select></label><label>哪版更像在强打精神？<select id="role"></select></label></div>
+<footer><button id="reveal" disabled>揭晓停顿</button><button id="reset">换序再听</button><small id="state" aria-live="polite"></small></footer>
+<section id="answer" hidden>
+<h2>你选的两条一样吗？</h2>
+<div id="bars"></div><p id="verdict"></p>
+<p>按 −35 dB 测得的是低音量区间。原录音里，FunASR 把“了”的结束放在 0.93 秒，把“明”的开始放在 1.39 秒，相隔 <strong>460 毫秒</strong>。这和上方量出的原版时长用的是两把尺子。</p>
+<p class="minor">三条文件总时长相同，短版从气口中间删去 200 毫秒，长版补入同一段里的环境声并做短交叉淡化。台词和语速没动。改动也可能影响呼吸声。</p>
+<h2>第一轮为什么不够公平？</h2>
+<p>先听下面的旧长版，再听上方同样长的那一版。注意“太好了”后面，房间里有没有突然安静一下？</p>
+<audio id="control" src="first.wav" controls preload="none"></audio>
+<p>旧版补的是数字静音。即使同样长，底噪突然消失也会让人出戏。把这条线索当成“停得太久”，下一刀就会剪错地方。</p>
+<small>听感没有标准答案。换序会重置本轮记录。所有选择只留在当前页面。</small>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id),names=['A','B','C'],labels=['原录音','缩短 200 ms','延长 200 ms'],ms=[561,361,761]
+let order=[],heard,playing=null,buttons=[]
+const voice=new Audio()
+function stop(){voice.pause();el('control').pause();if(playing!==null){buttons[playing].textContent='▶ 播放';buttons[playing].classList.remove('on')}playing=null}
+function update(){el('state').textContent='听完 '+heard.size+' / 3';el('reveal').disabled=heard.size!==3}
+function init(){
+ stop();let prev=order.join();do{order=[0,1,2];for(let k=2;k>0;k--){let i=Math.floor(Math.random()*(k+1));[order[k],order[i]]=[order[i],order[k]]}}while(prev===order.join())
+ heard=new Set();el('answer').hidden=true;el('tracks').replaceChildren();buttons=[]
+ names.forEach((label,i)=>{
+ const row=document.createElement('div');row.className='line'
+ row.innerHTML='<b>'+label+'</b><button>▶ 播放</button><span class="tag">未听</span><input aria-label="'+label+' 的听感" placeholder="记一个细节，例如吸气或拖音">'
+ el('tracks').append(row);const button=row.querySelector('button');buttons.push(button)
+ button.onclick=async()=>{let same=playing===i;stop();if(same)return;playing=i;button.textContent='■ 停止';button.classList.add('on');voice.src='version-'+order[i]+'.wav';try{await voice.play()}catch(e){if(e.name!=='AbortError'){stop();el('state').textContent='请完整解压后重试'}}}
+ })
+ for(let id of ['ease','role'])el(id).innerHTML='<option>听不出差别</option>'+names.map(x=>'<option>'+x+'</option>').join('')
+ update()
+}
+voice.onended=()=>{if(playing===null)return;heard.add(playing);buttons[playing].nextElementSibling.textContent='听完';stop();update()}
+el('control').onplay=()=>{if(playing!==null){voice.pause();buttons[playing].textContent='▶ 播放';buttons[playing].classList.remove('on');playing=null}}
+function result(){el('bars').innerHTML=order.map((k,i)=>'<div class="result"><b>'+names[i]+'</b><div><span style="width:'+ms[k]/8+'%"></span></div><small>'+ms[k]+' ms · '+labels[k]+'</small></div>').join('')
+ el('verdict').textContent='自然接话选了「'+el('ease').value+'」，强打精神选了「'+el('role').value+'」。如果两次选择不同，试着说出哪一个细节改变了你的判断。'}
+el('reveal').onclick=()=>{result();el('answer').hidden=false;el('answer').scrollIntoView({block:'start'})}
+el('ease').onchange=el('role').onchange=result;el('reset').onclick=init;init()
+</script></html>
+
