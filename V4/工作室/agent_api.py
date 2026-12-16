@@ -162,6 +162,14 @@ def upload(kind,raw):
         f.replace(dest)
     return key
 def action(op,p):
+    if op in ('look','inspectFinal'):
+        import final_review as final
+        return final.look(p) if op=='look' else final.inspect(p['version'])
+    if op=='readCheck':
+        item=read(DATA/'reviews'/(ident(p['id'])+'.json'))
+        report=read(DATA/'checks'/(ident(item['check'])+'.json'))
+        need(item['hash']==report['hash'] and item['version']==report['version'],'审片记录与证据不符')
+        return report
     if op=='pin':
         from casting import receipt
         return receipt(read(DATA/'jobs'/(ident(p['job'])+'.json')),read(DATA/'performance'/(ident(p['report'])+'.json')))
@@ -180,8 +188,9 @@ def action(op,p):
         kind=p['kind'];need(kind in ('assets','presets','projects','reviews'),'不能写入')
         item=p['item'];item['time']=int(time.time());k=ident(item['id'])
         if kind=='reviews':
-            rec=rr.load(item['version']);need(rec['video_sha256']==sha(rr.OUT/item['version']/'成片.mp4'),'成片已变化')
-            item['hash']=rec['video_sha256'];item['id']=k=uuid.uuid4().hex
+            from final_review import attach
+            attach(item)
+            item['id']=k=uuid.uuid4().hex
         save(DATA/kind/(k+'.json'),item);return item
     raise ValueError('未知操作')
 

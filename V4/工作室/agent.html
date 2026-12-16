@@ -9,7 +9,12 @@
 @media(max-width:1140px){header{padding:0 16px}nav{padding:18px 8px}nav button,nav a{padding:10px;gap:8px}.card{padding:14px}.row{flex-wrap:wrap;gap:7px}section{padding:16px}.bar{gap:6px}button,a{padding:7px 10px}.work{grid-template-columns:minmax(0,1.24fr) minmax(305px,1fr)}.viewer{height:320px}#workname{display:none}.aside{position:static}.box .row{flex-wrap:nowrap}.box .row>button{flex-shrink:0}}
 @media(max-width:900px){nav{height:auto;position:static;padding:5px}header{height:56px}.work{grid-template-columns:1fr}.viewer{height:390px}}
 @media(max-width:540px){header{padding:0 10px}.logo{font-size:13px}.logo i{width:26px;height:26px}#health{font-size:10px}section{padding:12px}.card{padding:12px}.tools{display:grid;grid-template-columns:repeat(3,1fr)}.tools button:last-child{margin:0}button,a{font-size:12px;padding:7px}.slot{gap:6px}.viewer{height:355px}.bar{gap:4px}h1{font-size:18px}.rail{grid-template-columns:34px minmax(0,1fr)}}
-#cueLine{margin:-5px 0 16px 54px;font-size:13px;color:#ded8ff;min-height:21px}#cueLine:before{content:"当前字幕";color:#a1a2b3;margin-right:16px}#cueLine:empty{display:none}.track.sub b{container-type:inline-size;min-width:0;padding:0}.track.sub b i{display:block;overflow:hidden;text-overflow:ellipsis;font-style:normal}@container(max-width:18px){.track.sub b i{color:transparent}}@media(max-width:540px){#cueLine{margin-left:38px}}</style>
+#cueLine{margin:-5px 0 16px 54px;font-size:13px;color:#ded8ff;min-height:21px}#cueLine:before{content:"当前字幕";color:#a1a2b3;margin-right:16px}#cueLine:empty{display:none}.track.sub b{container-type:inline-size;min-width:0;padding:0}.track.sub b i{display:block;overflow:hidden;text-overflow:ellipsis;font-style:normal}@container(max-width:18px){.track.sub b i{color:transparent}}@media(max-width:540px){#cueLine{margin-left:38px}}.audit .box{display:grid;gap:10px;margin:12px 0;padding:16px}.audit .row{flex-wrap:wrap;gap:8px}.audit details{overflow-wrap:anywhere}.audit summary{cursor:pointer}.audit .bar{flex-wrap:wrap}.audit .row span{flex:1;min-width:120px}.audit button{white-space:normal}
+#recent{scroll-margin-top:76px}.audit{display:grid;grid-template-columns: minmax(240px,34%) minmax(0,1fr);gap:18px;align-items:start}
+.audit .screen{position:sticky;top:78px;display:grid;gap:10px}.audit #player{display:block;width:100%;height:auto;max-height:68vh;background:#0d0d14;border-radius:10px;object-fit:contain}.audit .box:first-child{margin-top:0}.audit .box:last-child{margin-bottom:0}
+.audit .hint:empty{display:none}.audit .row span{line-height:1.65}.audit input#goalCheck,.audit input#preference{width:100%}.audit .box b{font-size:15px}.audit .screen small{overflow-wrap:anywhere}
+@media(max-width:840px){.audit{grid-template-columns:1fr}.audit .screen{position:static}.audit #player{max-height:43vh}}
+</style>
 <header><div class="logo"><i>庆</i>庆庆 AI 视频工作室</div><div class="bar"><span id="health">检查 H3…</span><span class="headstatus muted" id="env"></span><button class="solid" data-do="new">＋ 新建项目</button></div></header>
 <main><nav id="nav"></nav><section>
 <div class="row"><div class="bar"><h1>口播创作</h1><small id="workname"></small></div><div class="bar"><a href="/story" style="color:#087e69;font-weight:700;padding:8px">自由创作</a><button class="soft" data-do="pitch">制作宣传片</button><button data-do="ready" class="soft">体验样片</button><button data-do="demo" class="ghost">载入示例</button><button data-do="save">保存项目</button></div></div>
@@ -44,7 +49,7 @@ $('nav').innerHTML=['工作台','我的项目','数字人','音色库','素材�
 function notify(t){if($('dialog').open){$('dialogMsg').textContent=t;return}$('toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',4900)}
 function modal(t,h){$('inside').oninput=null;$('dlgTitle').textContent=t;$('inside').innerHTML=h;$('dialogMsg').textContent='';$('dialog').showModal()}
 function closeBox(){$('dialog').close()}
-$('dialog').addEventListener('close',()=>{$('previewPitch')?.pause();$('reviewPlay')?.querySelector('video')?.pause()})
+$('dialog').addEventListener('close',()=>{$('abVideo')?.querySelector('video')?.pause();$('previewPitch')?.pause();$('reviewPlay')?.querySelector('video')?.pause()})
 function need(ok,msg){if(!ok)throw Error(msg)}
 async function api(a,b){const r=await fetch(url+a,b===undefined?{}:{method:'POST',headers:{'X-Studio':key},body:b instanceof File?b:JSON.stringify(b)});let o=await r.json();need(r.ok,o.error||'操作失败');return o}
 const agent=(a,b={})=>api('agent/'+a,b),save=(kind,item)=>agent('save',{kind,item}),btn=(a,t,i='',cls='')=>'<button class="'+cls+'" data-do="'+a+'" data-i="'+esc(i)+'">'+esc(t)+'</button>',opt=(v,t,cur)=>'<option value="'+esc(v)+'" '+(v===cur?'selected':'')+'>'+esc(t)+'</option>',options=(arr,cur)=>arr.map(([k,v])=>opt(k,v,cur)).join(''),select=(id,arr,v)=>'<select id="'+id+'">'+options(arr,v)+'</select>',row=(h)=>'<div class="row">'+h+'</div>',box=h=>'<div class="box">'+h+'</div>',hint=h=>'<div class="hint">'+h+'</div>';
@@ -63,7 +68,11 @@ function showShots(){
  $('shots').innerHTML=P.shots.map((s,i)=>'<div class="box '+(P.sample===i?'active':'')+'">'+row('<span class="num">'+String(i+1).padStart(2,'0')+'</span><b style="flex:1">'+esc(s.line)+'</b>'+btn('actor','调表演',i))+'<p>'+esc(s.beat)+'</p><div class="bar">'+(P.sample===i?'<span class="tag">试拍镜头</span>':btn('sample','设为试拍',i))+ (s.pauseMs?'<small>“'+esc(s.pauseAfter)+'” 后停 '+s.pauseMs/1000+' 秒</small>':'')+(P.picks?.[i]?'<span class="tag">整片选用 · '+P.picks[i].frames+' 帧'+(P.picks[i].passed?'':' · 待复核')+'</span>'+btn('showPick','看选片',i)+btn('unpin','解除选片',i):'')+(s.line.length>24?'<span class="tag">建议拆短</span>':'')+'</div></div>').join('')||hint('写完文案后点“更新分镜”，也可以让 AI 设计表演。');counter()
 }
 function sync(){collect();if(Object.keys(P.picks||{}).some(k=>+k>=lines().length)){if(!confirm('删去的镜头也将解除选片。继续吗？'))throw Error('已取消');for(const k of Object.keys(P.picks))if(+k>=lines().length)delete P.picks[k]}P.shots=lines().map((t,i)=>P.shots[i]?.line===t?P.shots[i]:fresh(t));P.sample=Math.min(P.sample,Math.max(0,P.shots.length-1));showShots();stash()}
-function play(src,caption){vid.pause();vid.hidden=!src;$('portrait').hidden=!!src;$('flag').textContent=caption;
+function endReview(){
+ if($('reviewScreen')){if(stopWindow){vid.removeEventListener('timeupdate',stopWindow);stopWindow=null}vid.pause();$('portrait').after(vid)}
+ $('recent').innerHTML='';delete $('recent').dataset.v
+}
+function play(src,caption){endReview();vid.pause();vid.hidden=!src;$('portrait').hidden=!!src;$('flag').textContent=caption;
  if(src){$('flag').hidden=caption.includes('成片')||caption.includes('已导出')||caption.includes('审片');vid.src=url+src}else{$('flag').hidden=false;vid.removeAttribute('src');vid.load();$('portrait').src=P.image?url+'file/image/'+P.image:url+'src/C';if(!P.image){vid.hidden=false;$('portrait').hidden=true;vid.src=url+'src/C';$('flag').textContent='教学原片 C · 未配置人物'}}}
 function showCue(time){
  const item=(P.subs||'').split('\n').map(l=>l.trim().split(/\s+/)).find(([a,b])=>Number(a)<=time&&time<Number(b))
@@ -81,7 +90,7 @@ function rail(){
  $('result').innerHTML=P.version?hint('上次导出 · <code style="overflow-wrap:anywhere">'+esc(P.version)+'</code> '+btn('copyVer','复制')+'<div class="bar pad">'+btn('showver','播放成片')+['mp4','srt','json'].map(x=>'<a download="'+downloadName(P.version,x)+'" href="'+url+'result/'+esc(P.version)+'/'+x+'">'+x.toUpperCase()+'</a>').join('')+btn('folder','目录')+'</div>'):''
 }
 function restore(p){
- $('recent').innerHTML='';
+ endReview();
  P={id:uid(),topic:'',text:'',title:'',voice:'host',image:'host',brief:'',sample:0,shots:[],music:'none',caption:'plain',style:'mint',...clone(p)};
  fillAssets();fields.forEach(k=>$(k).value=P[k]||'');$('confirm').checked=false;$('progress').textContent='';$('titles').innerHTML='';$('notice').textContent=(P.issues||[]).join(' ');
  play(P.key?'src/'+P.key:null,P.key?'项目原片':'形象参考');showShots();rail();stash();closeBox()
@@ -111,16 +120,19 @@ function shotPanel(i){
  panel.describe=describe
 }
 function verdict(r){
- let h=hint('本次只核对试拍镜头，原片保留。目测和对白请再听看一遍。');
+ let h=hint('原片保留。先听对白，再对照动作。')+box('<b>01　工程质检</b><p>原稿 · '+esc(r.plan.line)+'</p><p>识别 · '+esc(r.heard||'没有可用转写')+'</p>');
+ 
  if(r.before)h+=box('<b>停顿 · '+esc(r.plan.pauseAfter)+'</b><p>目标 '+r.before.target+' ms　原片 '+r.before.ms+' ms　复测 '+r.after.ms+' ms</p>'+hint('按 −35 dB 测量 · 调整 '+r.deltaFrames+' 帧'));
+ h+='<h3>02　表演与内容</h3>';
  if(r.visual){
  h+=r.visual.items.map(t=>box('<b>'+esc(t.state)+' · '+esc(t.criterion)+'</b><p>'+esc(t.why)+'</p>'+'<div class="bar">'+t.frames.map(f=>btn('evidence','第 '+f+' 帧',f)).join('')+'</div>')).join('');
  h+='<details><summary>逐帧观察 · '+r.visual.frames.length+' 个采样点</summary>'+r.visual.frames.map(t=>'<p>'+t.at+' s　'+esc(t.seen)+'</p>').join('')+'</details>'
  }
  if(r.issues.length)h+='<p>'+esc(r.issues.join(' · '))+'</p>';
  h+='<div class="bar pad">'+btn('compareTake','看原片','original')+(r.key!==r.original?btn('compareTake','看修订版','key')+(P.key===r.original?btn('adoptTake','另存修订副本','','solid'):''):'')+'</div><div id="reviewPlay"></div>';
+ h+='<h3>03　我的决定</h3>';
  if(P.competition){
- h+=box('<b>'+esc('整片选用 · '+(P.competition.candidates[0].report.key===r.key?'首拍':'重拍')+(r.deltaFrames?'修订版':'原片'))+'</b><p>先核对台词与停顿，再比较通过数、未达成数。相同保留首拍。</p>'+P.competition.candidates.map((c,i)=>row(btn('previewCandidate',(i?'重拍':'首拍')+(c.report.deltaFrames?'修订版':'原片'),i)+'<small>'+c.rank[1]+' 项通过 · '+(-c.rank[2])+' 项未达成'+(c.rank[0]?'':' · 不可选')+'</small>'+(c.rank[0]?btn('selectCandidate','选入整片',i):''))).join('')+'<div id="abVideo"></div>')
+ h+=box('<b>'+esc('整片选用 · '+(P.competition.candidates[0].report.key===r.key?'首拍':'重拍')+(r.deltaFrames?'修订版':'原片'))+'</b><p>先核对台词与停顿，再比较通过数、未达成数。相同保留首拍。</p>'+P.competition.candidates.map((c,i)=>row(btn('previewCandidate',(i?'重拍':'首拍')+(c.report.deltaFrames?'修订版':'原片'),i)+'<small>'+c.rank[1]+' 项通过 · '+(-c.rank[2])+' 项未达成'+(c.rank[0]?'':' · 不可选')+'</small>'+((c.errors||[]).length?hint(esc(c.errors.join(' '))):'')+(c.rank[0]?btn('selectCandidate','选入整片',i):''))).join('')+'<div id="abVideo"></div>')
  }else if(P.trialJob){
  h+=row(btn('pinTake','选入整片')+btn('retryTake','按意见重拍并择优'))
  }
@@ -147,7 +159,7 @@ async function inspectTake(vision,auto=false,retry=false){
  let r=await agent('performance',{job:j,key,vision});
  need(P===p&&P.key===key,'镜头已切换，请回到原项目');
  P.takeReport=r;await keep();
- if(auto){
+ if(auto&&!r.issues.length&&r.visual){
    if(retry&&r.visual?.items.some(x=>x.state!=='通过'))return await retryTake();
    await recordPick()
  }
@@ -192,8 +204,65 @@ async function applyJob(j,approved=false){
 }
 function review(){
  need(P.version,'请先导出待审版本');play('play/'+P.version,'审片 · '+P.version);vid.scrollIntoView({block:'center'});
- $('recent').innerHTML='<div class="card pad">'+row('<h2>审片 · '+esc(P.version)+'</h2>'+btn('stamp','记下播放位置'))+hint('先播放成片，停到需要返工的位置。'+esc((P.issues||[]).join(' ')))+'<div class="slot"><input id="at" type="number" step=".01" value="0">'+select('decision',[['返工','返工'],['自检通过','自检通过'],['待核实','待核实']],'返工')+'</div><textarea id="comment" class="pad" placeholder="哪一秒，哪里看不清，改完怎样算通过？"></textarea>'+btn('note','保存审片记录','','solid')+'</div>';
- $('recent').dataset.v=P.version
+ const root=$('recent');root.dataset.v=P.version;
+ root.innerHTML='<div class="card pad audit">'+'<div class="screen"><h2>成片审查</h2><div id="reviewScreen"></div><small>'+esc(P.version)+'</small>'+btn('endReview','返回剪辑')+'</div><div>'+
+ box(row('<b>01　工程质检</b>'+btn('inspectFinal','本地检查'))+hint('核对文件、素材、字幕和帧数。已接中文识别时，逐句比对成片声音。')+'<div id="checkResult"></div>')+
+ box(row('<b>02　表演与内容</b>'+btn('stamp','记下播放位置'))+
+ hint('停在要核对的位置。只看动作或画面证据，声音和节奏请回放原片。')+
+ '<div class="bar"><label>第 <input style="width:86px" id="at" type="number" min="0" step=".001" value="0"> 秒</label>'+btn('replayPoint','回放前后')+btn('showFrame','看这一帧')+'</div>'+
+ '<input id="goalCheck" maxlength="240" placeholder="想核对什么？例如，能读出选中的声音吗？">'+
+ '<div class="bar">'+btn('visionPoint','让审片员看画面')+'</div><div id="visualResult"></div>')+
+ box('<b>03　我的决定</b>'+hint(esc((P.issues||[]).join(' ')))+select('decision',[['返工','返工'],['自检通过','自检通过'],['待核实','待核实']],'返工')+
+ '<textarea id="comment" class="pad" placeholder="看到了什么？为什么留下或返工？怎样算改好？"></textarea><input id="preference" maxlength="160" placeholder="可选 · 下次想沿用的要求，保存后仍需手动选用">'+
+ btn('note','保存审片记录','','solid'))+'</div></div>';
+ $('reviewScreen').append(vid);root.scrollIntoView({block:'start'});
+ $('goalCheck').oninput=$('at').oninput=clearObservation
+}
+function clearObservation(){$('visualResult').textContent='';delete $('visualResult').dataset.id}
+function position(second){
+ need(P.version===$('recent').dataset.v&&vid.src.endsWith('/play/'+P.version),'请重新打开对应版本审片');
+ need(second!==''&&Number.isFinite(+second)&&+second>=0&&+second<vid.duration,'请填写片内秒数');
+ return +second
+}
+function cueButton(at,label){return btn('jumpCue',label,Number(at).toFixed(3))}
+function checks(r,history=false){
+ const time=(at,label)=>history?'<small>'+esc(label)+'</small>':cueButton(at,label);
+ return '<p>已核对文件、源素材、24 fps · '+r.frames+' 帧 · '+r.count+' 条字幕</p>'+
+ (r.warnings||[]).map(x=>hint(esc(x))).join('')+
+ (r.transcript?'<details><summary>看实际转写</summary>'+esc(r.transcript)+'</details>':'')+
+ (r.diffs||[]).map(x=>row(time(x.at,x.at.toFixed(2)+' 秒')+'<span>字幕「'+esc(x.caption||'空')+'」 · 识别「'+esc(x.heard||'空')+'」</span>')).join('')+
+ (r.cues?hint(history?'保存时的测量结果，回到记录点播放该版。':'以导出字幕对比转写，点时间回听。同音字、刻意留字请自行判断。')+
+ '<details '+(r.cues.some(x=>x.state!=='对齐')?'open':'')+'><summary>逐句定位 · '+r.cues.filter(x=>x.state!=='对齐').length+' 处待听</summary>'+
+ r.cues.map(c=>row(time(c.heard??c.at,(c.heard??c.at).toFixed(2)+' 秒')+'<span>'+esc(c.text)+'</span><small>'+esc(c.state)+'</small>')).join('')+'</details>':'')+
+ (r.gaps.length?'<details><summary>低音量区间 · 至少 350 ms</summary>'+hint('按成片混音 −35 dB 测量，有配乐会影响结果。')+r.gaps.map(g=>time(g.at,g.at.toFixed(2)+' 秒 · '+g.ms+' ms')).join('')+'</details>':'')
+}
+async function checkFinal(visual,b){
+ const version=P.version,el=$(visual?'visualResult':'checkResult'),args={version};
+ need(version===$('recent').dataset.v&&vid.src.endsWith('/play/'+version),'请重新打开此版本');
+ if(visual){
+  args.at=position($('at').value);args.goal=$('goalCheck').value.trim();need(args.goal,'先写下要核对的动作或可见结果');
+  if(!confirm('将当前位置前后最多五张成片截图和问题发往已配置的视觉模型，可能联网计费。继续吗？'))return
+ }
+ delete el.dataset.id;el.textContent=visual?'正在核对画面…':'正在检查导出文件和原声…';b.disabled=true;
+ try{
+  const r=await agent(visual?'look':'inspectFinal',args);
+  if(!el.isConnected||P.version!==version)return;
+  if(visual&&(args.at!==+$('at').value||args.goal!==$('goalCheck').value.trim())){el.textContent='位置或问题已变，请重新检查';return}
+  el.dataset.id=r.id;
+  el.innerHTML=visual?'<p>'+esc(r.state)+' · '+esc(r.reason)+'</p>'+r.seen.map(([f,t])=>row(btn('proofFrame','第 '+f+' 帧',f)+'<span>'+esc(t)+'</span>')).join(''):checks(r)
+ }catch(e){el.textContent='未完成 · '+e.message;throw e}finally{b.disabled=false}
+}
+let stopWindow;
+function playWindow(second,still=false){
+ if(stopWindow){vid.removeEventListener('timeupdate',stopWindow);stopWindow=null}
+ position(second);vid.pause();vid.currentTime=still?second:Math.max(0,second-1);
+ if(!still){
+  const end=Math.min(second+1.5,vid.duration);
+  const stop=()=>{if(vid.currentTime>=end){vid.removeEventListener('timeupdate',stop);stopWindow=null;vid.pause()}};
+  stopWindow=stop;vid.addEventListener('timeupdate',stop);
+  vid.play().catch(()=>notify('请点播放'))
+ }
+ vid.scrollIntoView({block:'center'})
 }
 let designs={},design,parts;
 function trailerView(kind,old){
@@ -237,7 +306,7 @@ async function doIt(a,i,b){
  hint('选片编号 '+pin.key.slice(0,12))+
  details.map(x=>box(esc(x.state+' · '+x.why))).join(''));return}
  if(a==='unpin'){delete P.picks[i];showShots();return keep()}
- if(a==='pinTake'){await recordPick();closeBox();return notify('已选入整片')}
+ if(a==='pinTake'){if(P.takeReport.issues.length&&!confirm('检查仍有疑点。确定已回听并手动选用？'))return;await recordPick();closeBox();return notify('已选入整片')}
  if(a==='retryTake'){
  need(!pending,'已有任务进行中');need($('confirm').checked,'请先核对并勾选形象、声音和台词授权');
  if(!confirm('按原标准复审，最多再用 H3 拍一次。会发送审片意见、台词和画面给模型，可能计费。继续吗？'))return;
@@ -245,7 +314,7 @@ async function doIt(a,i,b){
  if(a==='previewCandidate'||a==='selectCandidate'){
  const c=P.competition.candidates[i],r=c.report;
  if(a==='previewCandidate'){
- $('abVideo').innerHTML='<p>'+esc(i==='0'?'首拍':'重拍')+' · '+r.frames+' 帧</p>'+ (r.visual?.items||[]).map(t=>'<p>'+esc(t.state+' · '+t.why)+'</p>').join('')+'<video controls autoplay style="width:100%;max-height:36vh" src="'+url+'src/'+r.key+'"></video>';$('abVideo').scrollIntoView({block:'nearest'});return}
+ $('abVideo').innerHTML='<p>'+esc(i==='0'?'首拍':'重拍')+' · '+r.frames+' 帧</p>'+hint('识别 · '+esc(c.raw||'待核实')+(r.after?' · 停顿 '+r.after.ms+' ms':''))+ (r.visual?.items||[]).map(t=>'<p>'+esc(t.state+' · '+t.why)+'</p>').join('')+'<video controls autoplay style="width:100%;max-height:36vh" src="'+url+'src/'+r.key+'"></video>';$('abVideo').scrollIntoView({block:'nearest'});return}
  need(c.rank[0]&&P.bound===sig(collect()),'候选无效或已换稿');
  const comp=P.competition,idx=Object.values(P.picks||{}).find(p=>p.job===comp.job)?.index;
  need(idx!==undefined,'已解除选片，请从制作任务重开');
@@ -308,7 +377,7 @@ async function doIt(a,i,b){
  if(a==='sync'||a==='split'){
  if(a==='split')$('text').value=lines().flatMap(l=>l.split(/(?<=[。！？!?])/)).filter(Boolean).join('\n');
  return sync()}
- if(a==='brief')return modal('创作要求','<label>目标观众、证据边界、语气</label><textarea id="directions" rows="6">'+esc(P.brief)+'</textarea>'+btn('briefOk','保存','','solid'));
+ if(a==='brief'){await latest();return modal('创作要求','<label>目标观众、证据边界、语气</label><textarea id="directions" rows="6">'+esc(P.brief)+'</textarea>'+btn('briefOk','保存','','solid')+hint('从审片记录选一条，保存后作为本次创作要求。不会自动改稿。')+M.reviews.map((r,k)=>r.preference?row(btn('reusePreference','加入要求',k)+esc(r.preference)):'').join(''))}
  if(a==='briefOk'){P.brief=$('directions').value;stash();return closeBox()}
  if(a==='actor')return shotPanel(+i);
  if(a==='sample'){P.sample=+i;showShots();return stash()}
@@ -390,11 +459,28 @@ async function doIt(a,i,b){
  }
  if(a==='folder')return api('open',P.version)
  if(a==='showver')return play('play/'+P.version,'已导出 · '+P.version);
- if(a==='review')return review()
- if(a==='stamp'){$('at').value=vid.currentTime.toFixed(2);return}
- if(a==='note'){need(P.version===$('recent').dataset.v&&vid.src.endsWith('/play/'+P.version),'请重新打开对应版本审片');need(+$('at').value>=0&&+$('at').value<P.frames/24&&$('comment').value.trim(),'请填写有效秒数和意见');await save('reviews',{id:uid(),topic:P.topic,version:P.version,at:+$('at').value,decision:$('decision').value,comment:$('comment').value.trim()});$('recent').innerHTML='';notify('已保存到审片记录');return}
+ if(a==='endReview'){endReview();return vid.scrollIntoView({block:'center'})}
+ if(a==='review'){if($('reviewScreen'))return $('recent').scrollIntoView({block:'start'});return review()}
+ if(a==='stamp'){vid.pause();$('at').value=position(Math.min(vid.currentTime,vid.duration-1/24)).toFixed(3);clearObservation();return}
+ if(a==='jumpCue'){$('at').value=i;clearObservation();return playWindow(+i)}
+ if(a==='replayPoint'||a==='showFrame')return playWindow(position($('at').value),a==='showFrame')
+ if(a==='proofFrame')return playWindow((+i+.5)/24,true)
+ if(a==='inspectFinal'||a==='visionPoint')return checkFinal(a==='visionPoint',b)
+ if(a==='reusePreference'){
+  const text=M.reviews[i].preference;
+  if(!$('directions').value.includes(text))$('directions').value=[$('directions').value,text].filter(Boolean).join('\n');
+  return
+ }
+ if(a==='reviewDetail'){
+  const x=M.reviews[i];
+  return modal('审片依据 · '+x.version,hint(esc(x.decision+' · '+x.at+' 秒 · '+x.comment))+
+   (x.preference?box('可沿用 · '+esc(x.preference)):'')+
+   (x.check?checks(await agent('readCheck',{id:x.id}),true):hint('本次未附本地质检'))+
+   (x.evidence?box(esc(x.evidence.goal+' · '+x.evidence.state+' · '+x.evidence.reason)+x.evidence.seen.map(([f,t])=>'<p>第 '+f+' 帧 · '+esc(t)+'</p>').join('')):''))
+ }
+ if(a==='note'){need(!document.querySelector('.audit [data-do=inspectFinal]:disabled,.audit [data-do=visionPoint]:disabled'),'检查进行中，请稍候');need(P.version===$('recent').dataset.v&&vid.src.endsWith('/play/'+P.version),'请重新打开对应版本审片');position($('at').value);need($('comment').value.trim(),'请填写有效秒数和意见');await save('reviews',{id:uid(),topic:P.topic,version:P.version,at:+$('at').value,decision:$('decision').value,comment:$('comment').value.trim(),preference:$('preference').value.trim(),check:$('checkResult').dataset.id,observation:$('visualResult').dataset.id});endReview();notify('已保存到审片记录');return}
  if(a==='projects'||a==='jobs'||a==='reviews'||a==='presets'){await latest();
- let h=M[a].map((x,j)=>box(row('<b>'+esc(x.topic||x.project?.topic||x.name||'未命名')+'</b><small>'+new Date(x.time*1000).toLocaleString()+'</small>')+ (a==='reviews'?'<p>'+esc(x.version+' · '+x.at+'s · '+x.decision+' '+x.comment)+'</p>'+btn('watch','播放该版',j):a==='jobs'?'<p>'+esc(x.mode+' · '+x.state+' · '+x.note)+'</p>'+btn('getjob',x.state==='完成'?'载入结果':'查看原项目',j):a==='projects'?'<p>'+esc(x.title)+' · '+esc(x.version||'草稿')+'</p>'+btn('getproject','打开项目',j):btn('tpl','沿用样式和配乐',j)))).join('');
+ let h=M[a].map((x,j)=>box(row('<b>'+esc(x.topic||x.project?.topic||x.name||'未命名')+'</b><small>'+new Date(x.time*1000).toLocaleString()+'</small>')+ (a==='reviews'?'<p>'+esc(x.version+' · '+x.at+'s · '+x.decision+' '+x.comment)+'</p>'+btn('watch','播放该版',j)+btn('reviewDetail','查看依据',j):a==='jobs'?'<p>'+esc(x.mode+' · '+x.state+' · '+x.note)+'</p>'+btn('getjob',x.state==='完成'?'载入结果':'查看原项目',j):a==='projects'?'<p>'+esc(x.title)+' · '+esc(x.version||'草稿')+'</p>'+btn('getproject','打开项目',j):btn('tpl','沿用样式和配乐',j)))).join('');
  return modal(({projects:'我的项目',jobs:'制作任务',reviews:'审片记录',presets:'栏目模板'})[a],(a==='presets'?btn('newtpl','保存当前样式为模板','','solid'):'')+(h||hint('还没有记录')))
  }
  if(a==='newtpl'){let n=prompt('模板名');if(!n)return;await save('presets',{id:uid(),name:n,music:P.music,bed:P.bed||'',style:P.style,caption:P.caption});closeBox();return notify('模板已保存')}

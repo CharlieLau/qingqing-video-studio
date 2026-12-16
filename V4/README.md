@@ -1,6 +1,8 @@
 # 用 AI 搭建自己的视频工作室 · V4
 
-[下载完整练习包（含素材）](https://github.com/CharlieLau/qingqing-video-studio/releases/download/v4.0.0-rc.2/qingqing-v4-full-1217.zip) · [在线看片](https://charlielau.github.io/qingqing-video-studio/v4/)
+[下载完整练习包（含素材）](https://github.com/CharlieLau/qingqing-video-studio/releases/download/v4.0.0-rc.2/qingqing-v4-review-1217.zip) · [在线看片](https://charlielau.github.io/qingqing-video-studio/v4/)
+
+[第 04 课 · 同一句话，哪一版停得自然？](https://charlielau.github.io/qingqing-video-studio/v4/pause/) · [单独下载盲听练习](https://charlielau.github.io/qingqing-video-studio/v4/pause-lab.zip)（解压后打开 index.html）
 
 GitHub 源码目录供阅读。运行请下载上面的练习包，里面有工作台、进阶源码、随课素材、成片和字幕。掘金课程正文单独阅读。
 
@@ -30,3 +32,8 @@ GitHub 源码目录供阅读。运行请下载上面的练习包，里面有工�
 [保存重开后的表演目的与动作](performance.png) · [重新识别时的字幕对比](captions.png)
 
 第二张图用模拟识别缓存演示漏句。练习包的实物目录也包含这两张截图。
+
+
+## 从成片回到证据
+
+在首页导出后点“审片”。先做“本地检查”，再停到 10.9 秒看声音框。可以只用本地播放器，也可确认后让视觉模型看附近五帧。保存返工意见，去“审片记录”查看依据。需要下一期复用的要求，手动加入“创作要求”。[查看实跑界面](review-panel.png)

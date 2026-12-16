@@ -4,7 +4,7 @@ import take_review as tr
 
 def passed(r):
     items=r.get('visual',{}).get('items',[])
-    return bool(items) and all(x['state']=='通过' for x in items)
+    return not r.get('issues') and bool(items) and all(x['state']=='通过' for x in items)
 
 def redirect(s,r):
     import performance

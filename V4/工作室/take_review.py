@@ -105,6 +105,13 @@ def review_take(key,s,fix=True,vision=True):
                     report.update(key=actor.store_media(dest),after=after,deltaFrames=delta,frames=rr.probe(dest),subs=api.text_rows(rows))
         except Exception as e:
             report['issues'].append('停顿待核实：'+str(e)[:160])
+    # A shot without a pause target can still contain extra dialogue.
+    try:
+        with eyes.ASR_LOCK: _,raw,errors=api.caption(rr.file(report['key']),s['line'])
+        report['heard']=raw
+        report['issues'].extend(errors)
+        if not raw and not errors:report['issues'].append('没有识别到台词')
+    except Exception as e:report['issues'].append('台词待核实：'+str(e)[:120])
     if vision:
         try:report['visual']=visual(rr.file(report['key']),s,report.get('after'))
         except Exception as e:report['issues'].append('画面待核实：'+str(e)[:150])
