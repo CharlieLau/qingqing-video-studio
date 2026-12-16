@@ -136,11 +136,34 @@ class Api(BaseHTTPRequestHandler):
             except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):pass
     do_POST=do_GET
     def log_message(self,*args):pass
+def claim_workspace():
+    # Byte zero stays locked for the server lifetime. The port follows it.
+    import msvcrt,time
+    root=BASE/'工作数据'
+    root.mkdir(exist_ok=True)
+    f=(root/'.instance').open('a+b',buffering=0)
+    f.seek(0)
+    try:msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)
+    except OSError:
+        for _ in range(30):
+            f.seek(1)
+            value=f.read(10).strip()
+            if value.isdigit() and 0<int(value)<65536:
+                url='http://127.0.0.1:'+str(int(value))
+                print(url,' 已有同目录工作台，复用原窗口',flush=True)
+                if '--no-browser' not in sys.argv:webbrowser.open(url)
+                sys.exit(0)
+            time.sleep(.1)
+        sys.exit('该目录工作台正在启动，请回到原窗口')
+    f.truncate(1)
+    return f
+
 if __name__=='__main__':
     if sys.version_info<(3,10):sys.exit('请使用 Python 3.12')
     if not all(shutil.which(k) for k in ('ffmpeg','ffprobe')):sys.exit('缺少 FFmpeg 或 ffprobe，请检查 PATH')
     if not Path('C:/Windows/Fonts/msyhbd.ttc').exists():sys.exit('缺少微软雅黑粗体字库')
     if os.name=='nt':ThreadingHTTPServer.allow_reuse_address=False
+    instance=claim_workspace() if os.name=='nt' else None
     port=os.getenv('STUDIO_PORT')
     try:s=ThreadingHTTPServer(('127.0.0.1',18765 if port is None else int(port)),Api)
     except OSError as err:
@@ -148,6 +171,7 @@ if __name__=='__main__':
         if port is not None or err.errno not in (errno.EADDRINUSE,10048):raise
         s=ThreadingHTTPServer(('127.0.0.1',0),Api)
     url='http://127.0.0.1:'+str(s.server_port)
+    if instance:instance.write(str(s.server_port).encode('ascii'))
     print(url,'  Ctrl+C 停止',flush=True)
     if '--no-browser' not in sys.argv:webbrowser.open(url)
     try:s.serve_forever()

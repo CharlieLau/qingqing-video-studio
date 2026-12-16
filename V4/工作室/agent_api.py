@@ -76,12 +76,14 @@ def ident(x):
 def documents(kind):
     docs=[read(p) for p in sorted((DATA/kind).glob('*.json'),key=lambda p:p.stat().st_mtime,reverse=True) if not p.stem.endswith('.tmp')]
     return docs
+def job_view(job):
+    if job['state']=='制作中' and job['id'] not in active:
+        return dict(job,state='待核实',note='本进程无法确认进度，请先在原工作台或 H3 任务管家核对订单，勿重复提交')
+    return job
 def meta():
     try:refs();host=True
     except Exception:host=False
-    jobs=documents('jobs')
-    for j in jobs:
-        if j['id'] not in active and j['state']=='制作中':j.update(state='已中断',note='打开原项目，核实订单后用相同参数恢复')
+    jobs=[job_view(j) for j in documents('jobs')]
     return dict(host=host,profile=profile(),auth=bool(os.getenv('H3TM_TOKEN')),asr=PY.exists(),model=MODEL,director=SKILL.exists(),jobs=jobs[:60],assets=(read(MEDIA/'library.json') if (MEDIA/'library.json').is_file() else [])+documents('assets'),projects=documents('projects'),presets=documents('presets'),reviews=documents('reviews'))
 def execute(j):
     f=DATA/'jobs'/(j['id']+'.json')
@@ -149,7 +151,7 @@ def action(op,p):
         h3.preflight();return True
     if op=='ask':return ask(p['task'],p)
     if op=='start':return start(p['project'],p['mode'])
-    if op=='job':return read(DATA/'jobs'/(ident(p['id'])+'.json'))
+    if op=='job':return job_view(read(DATA/'jobs'/(ident(p['id'])+'.json')))
     if op=='save':
         kind=p['kind'];need(kind in ('assets','presets','projects','reviews'),'不能写入')
         item=p['item'];item['time']=int(time.time());k=ident(item['id'])

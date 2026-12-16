@@ -87,15 +87,32 @@ function restore(p){
  play(P.key?'src/'+P.key:null,P.key?'项目原片':'形象参考');showShots();rail();stash();closeBox()
 }
 function downloadName(v,k){return v+'-'+({mp4:'成片',srt:'字幕',vtt:'字幕',json:'制作单'})[k]+'.'+k}
-function source(key,frames,subs,kind){if(P.key&&P.key!==key)notify('原片已替换，请检查旧标题');Object.assign(P,{key,frames,subs,source:kind,screen:'',over:null,layers:[],task:'',version:'',issues:[],bound:kind==='import'?'':sig(P)});play('src/'+key,kind==='trial'?'试片':kind==='full'?'整条口播':'导入口播');rail();stash()}
+function source(key,frames,subs,kind){if(P.key&&P.key!==key)notify('原片已替换，请检查旧标题');delete P.captionBackup;Object.assign(P,{key,frames,subs,source:kind,screen:'',over:null,layers:[],task:'',version:'',issues:[],bound:kind==='import'?'':sig(P)});play('src/'+key,kind==='trial'?'试片':kind==='full'?'整条口播':'导入口播');rail();stash()}
 function upload(accept,fn){let f=document.createElement('input');f.type='file';f.accept=accept;f.onchange=async()=>{try{let file=f.files[0];if(file){notify('正在读取…');await fn(file)}}catch(e){notify(e.message)}};f.click()}
 function lib(k){let title={voice:'音色库',image:'数字人',screen:'录屏素材',bed:'配乐库'}[k];
  let all=[...(M.host&&['image','voice'].includes(k)?[{id:'host',name:k==='voice'?(M.profile==='庆庆'?'庆庆 · 自然':M.profile+' · 声音'):(M.profile==='庆庆'?'庆庆 · 书房':M.profile+' · 形象')}]:[]),...assets(k)];
  modal(title,btn('add','＋ 添加'+title,k,'solid')+hint(({voice:'添加有授权的干净人声，取前 30 秒作为 H3 音色参考。台词重新生成，不保留原录音。',image:'上传授权单人正面照，建议 9:16。上传只保存在本机，生成时交给 H3。',screen:'导入 MP4 后，在名称里写清看得见的操作。AI 按说明选镜。',bed:'选择音频，最多取前三分钟，曲子不足时循环。'})[k])+all.map(a=>box(row('<b>'+esc(a.name)+'</b>'+btn('use','选用',k+':'+a.id))+(k==='image'?'<img style="height:120px;border-radius:8px" src="'+url+'file/image/'+a.id+'">':k==='screen'?'<video style="width:100%;max-height:180px" controls src="'+url+'src/'+a.id+'"></video>':'<audio controls src="'+url+'file/'+k+'/'+a.id+'"></audio>'))).join(''))
 }
 function latest(){return agent('meta').then(x=>M=x)}
-function shotPanel(i){const s=P.shots[i];modal('第 '+(i+1)+' 镜 · 表演设计','<b>'+esc(s.line)+'</b><label>表演目的</label><input id="beat" value="'+esc(s.beat)+'"><label>情绪与声音</label>'+select('emotion',[['','自定义'],...emotions],s.voice)+'<textarea id="tone">'+esc(s.voice)+'</textarea><label>表情与手势</label>'+select('motion',[['','自定义'],...motions],s.acting)+'<textarea id="motionText">'+esc(s.acting)+'</textarea><div class="slot"><div><label>停在哪个短语之后</label><input id="anchor" value="'+esc(s.pauseAfter)+'"></div><div><label>目标停顿（毫秒）</label><input type="number" id="ms" value="'+s.pauseMs+'"></div></div>'+hint('英文描述传给 H3。短语要在这句里只出现一次，不停顿就留空、填 0。动作和时长要以试片为准。')+btn('saveShot','应用到这一镜',i,'solid'));
- $('emotion').onchange=e=>{$('tone').value=e.target.value};$('motion').onchange=e=>{$('motionText').value=e.target.value}
+function gazeCue(beat){
+ // Only translate a positive eye-lift cue. Other directions remain editable notes.
+ return /抬眼|抬起视线|抬头看/.test(beat)&&!/(别|不要|不|避免|无需|禁止|不用).{0,5}(抬眼|抬起视线|抬头看)/.test(beat)
+}
+const gazeText=' Then lift your gaze toward the camera.';
+function shotPanel(i){const s=P.shots[i];const base=s.baseMotion??s.acting;modal('第 '+(i+1)+' 镜 · 表演设计','<b>'+esc(s.line)+'</b><label>表演目的</label><input id="beat" value="'+esc(s.beat)+'"><label>情绪与声音</label>'+select('emotion',[['','自定义'],...emotions],s.voice)+'<textarea id="tone">'+esc(s.voice)+'</textarea><label>表情与手势</label>'+select('motion',[['','自定义'],...motions],base)+'<textarea id="motionText">'+esc(s.acting)+'</textarea><div class="slot"><div><label>停在哪个短语之后</label><input id="anchor" value="'+esc(s.pauseAfter)+'"></div><div><label>目标停顿（毫秒）</label><input type="number" id="ms" value="'+s.pauseMs+'"></div></div>'+hint('中文目的保留作笔记。明确写“抬眼”会补入英文动作，其他意图请核对并补写。只有英文描述传给 H3。短语要在这句里只出现一次，不停顿就留空、填 0。动作和时长要以试片为准。')+btn('saveShot','应用到这一镜',i,'solid'));
+ let autoGaze=s.baseMotion!==undefined&&s.acting===base+gazeText;
+ function refreshMotion(){
+   const field=$('motionText'),text=field.value;
+   const original=autoGaze&&text.endsWith(gazeText)?text.slice(0,-gazeText.length):text;
+   autoGaze=gazeCue($('beat').value)&&!/(gaze|look up|raise your eyes)/i.test(original);
+   field.value=original+(autoGaze?gazeText:'');
+   field.dataset.suffix=autoGaze?'yes':'';
+ }
+ $('beat').oninput=refreshMotion;
+ $('emotion').onchange=e=>{$('tone').value=e.target.value};
+ $('motion').onchange=e=>{autoGaze=false;$('motionText').value=e.target.value;refreshMotion()};
+ $('motionText').oninput=()=>{autoGaze=false;$('motionText').dataset.suffix=''};
+ $('motionText').dataset.suffix=autoGaze?'yes':'';
 }
 
 async function poll(id){
@@ -107,7 +124,20 @@ async function poll(id){
  if(P.id===j.project.id&&(j.mode==='asr'?P.key===j.project.key:sig(collect())===sig(j.project)))await applyJob(j);else notify('任务已完成，当前草稿有变化。请从制作任务载入。');break
  }}finally{pending='';$('progress').className='';await latest()}
 }
-async function applyJob(j){
+let captionChoice=null;
+async function applyJob(j,approved=false){
+ if(j.mode==='asr'){
+  need(j.key===P.key||(!j.key&&j.project.key===P.key),'识别结果属于另一条原片');
+  need(j.subs?.trim(),'识别结果为空，已保留原字幕');
+  if(P.subs?.trim()&&P.subs!==j.subs){
+   if(!approved){
+    captionChoice={job:j,id:P.id,key:P.key,old:P.subs};
+    return modal('核对识别结果','<label>当前字幕</label><textarea readonly rows="5">'+esc(P.subs)+'</textarea><label>新识别结果</label><textarea readonly rows="5">'+esc(j.subs)+'</textarea>'+hint('关闭或保留都不会修改。应用后可在字幕模板恢复上一版。')+btn('close','保留当前字幕')+btn('acceptASR','应用新字幕','','solid'))
+   }
+   P.captionBackup={key:P.key,subs:P.subs,task:P.task,issues:P.issues};
+  }
+ }
+
  let n=j.mode==='asr'?P.frames:(j.results.length*158);
  if(j.mode!=='asr')source(j.key,n,j.subs,j.mode);else P.subs=j.subs;
  P.issues=j.issues;P.task=j.id;$('notice').textContent=j.issues.join(' ');$('progress').textContent=j.note;await keep();rail()
@@ -172,8 +202,12 @@ async function doIt(a,i,b){
  let anchor=$('anchor').value.trim(),ms=+$('ms').value;
  need((!ms&&!anchor)||(anchor&&ms>0&&ms<=3500&&P.shots[i].line.split(anchor).length===2),'请核对停顿的唯一短语和毫秒数');
  let tone=$('tone').value,acting=$('motionText').value;need([tone,acting].every(x=>/^[ -~]{1,350}$/.test(x)&&!/[{}]/.test(x)),'请填写英文声音、动作提示');
- let beat=$('beat').value;if($('emotion').value&&$('motion').value)beat=$('emotion').selectedOptions[0].text+' · '+$('motion').selectedOptions[0].text;
- Object.assign(P.shots[i],{beat,voice:tone,acting,pauseMs:ms,pauseAfter:anchor});showShots();stash();return closeBox()}
+ let beat=$('beat').value.trim();
+ const prev=P.shots[i];
+ if(beat===prev.beat&&$('emotion').value&&$('motion').value&&emotions.some(e=>motions.some(m=>beat===e[1]+' · '+m[1])))beat='';
+ let baseMotion=$('motionText').dataset.suffix==='yes'?acting.slice(0,-gazeText.length):acting;
+ if(!beat&&$('emotion').value&&$('motion').value)beat=$('emotion').selectedOptions[0].text+' · '+$('motion').selectedOptions[0].text;
+ Object.assign(P.shots[i],{beat,baseMotion,voice:tone,acting,pauseMs:ms,pauseAfter:anchor});showShots();stash();return closeBox()}
  if(['write','titles','direct','mix'].includes(a)){
  need(a==='mix'||P.text||P.topic,'请先写主题或台词');if(a==='direct'){sync();need(lines().length,'请填写口播稿')}
  let clips=assets('screen');if(a==='mix')need(P.key&&P.subs&&clips.length,'先生成或导入有字幕的口播，再到素材库添加一条录屏');
@@ -217,7 +251,15 @@ async function doIt(a,i,b){
  if(a==='applyCover'){
  let clip=assets('screen').find(c=>c.id===$('clipId').value),ar=$('range').value.trim().split(/\s+/).map(Number);
  if(clip){need(P.key&&ar.length===2&&ar[0]>=0&&ar[1]>ar[0]&&ar[1]*24<=P.frames+.5&&(ar[1]-ar[0])*24<=clip.frames+.5,'覆盖范围须在口播内并且不长于录屏');let layers=P.layers||[];need(!layers.some(c=>Math.round(c.range[0]*24)<Math.round(ar[1]*24)&&Math.round(c.range[1]*24)>Math.round(ar[0]*24)),'与已有画面重叠，先移除或调整时间');need(layers.length<12,'最多 12 处覆盖');P.layers=[...layers,{key:clip.id,range:ar,label:clip.name}].sort((a,b)=>a.range[0]-b.range[0]);P.over=null;P.screen=''}else{need(false,'请先选择一条素材')}closeBox();rail();return stash()}
- if(a==='caption'){modal('字幕模板',select('cap',[['plain','经典白字'],['gold','琥珀重点'],['ice','湖蓝轻字'],['bold','大字高位']],P.caption)+'<label>标题色</label>'+select('titleColor',[['mint','薄荷'],['warm','暖金']],P.style)+'<label>开始秒　结束秒　文字（每行 13 字以内）</label><textarea id="subs" rows="9">'+esc(P.subs||'')+'</textarea>'+hint('按原声检查每一行。样式在导出后可见。更改这里的字不会改变声音。')+btn('putCap','应用字幕','','solid'));return}
+ if(a==='acceptASR'){
+ const c=captionChoice;need(c&&c.id===P.id&&c.key===P.key&&c.old===P.subs,'草稿已变化，请重新核对');
+ captionChoice=null;closeBox();return applyJob(c.job,true)}
+ if(a==='undoASR'){
+ if($('subs').value!==P.subs&&!confirm('字幕框里还有未应用的修改，确定恢复识别前字幕？'))return;
+ const b=P.captionBackup;need(b&&b.key===P.key,'原片已变化');
+ Object.assign(P,{subs:b.subs,task:b.task,issues:b.issues});delete P.captionBackup;
+ closeBox();rail();$('notice').textContent=(P.issues||[]).join(' ');await keep();return notify('已恢复识别前的字幕')}
+ if(a==='caption'){modal('字幕模板',select('cap',[['plain','经典白字'],['gold','琥珀重点'],['ice','湖蓝轻字'],['bold','大字高位']],P.caption)+'<label>标题色</label>'+select('titleColor',[['mint','薄荷'],['warm','暖金']],P.style)+'<label>开始秒　结束秒　文字（每行 13 字以内）</label><textarea id="subs" rows="9">'+esc(P.subs||'')+'</textarea>'+hint('按原声检查每一行。样式在导出后可见。更改这里的字不会改变声音。')+(P.captionBackup?.key===P.key&&P.key?btn('undoASR','恢复识别前字幕'):'')+btn('putCap','应用字幕','','solid'));return}
  if(a==='putCap'){P.caption=$('cap').value;P.style=$('titleColor').value;P.subs=$('subs').value;closeBox();rail();return stash()}
  if(a==='music')return music()
  if(a==='putMusic'){P.music=$('mus').value;P.bed=$('track').value;closeBox();rail();return stash()}
@@ -242,7 +284,7 @@ async function doIt(a,i,b){
  if(a==='getproject'){if(P.id!==M.projects[i].id&&(P.topic||P.key))await keep();restore(M.projects[i]);return}
  if(a==='copyVer'){await navigator.clipboard.writeText(P.version);return notify('版本号已复制')}
  if(a==='watch'){closeBox();let x=M.reviews[i];play('play/'+x.version,'仅回放审片版本 '+x.version+'（当前编辑区未切换）');vid.onloadedmetadata=()=>{vid.currentTime=x.at;vid.onloadedmetadata=null};return}
- if(a==='getjob'){let j=M.jobs[i];if(P.topic||P.key)await keep();restore({...j.project,id:j.state==='制作中'?j.project.id:uid(),confirmed:false});if(j.state==='完成')await applyJob(j);else if(j.state==='制作中'&&!pending)await poll(j.id);else notify(j.note);return}
+ if(a==='getjob'){let j=M.jobs[i];if(j.mode==='asr'&&j.state==='完成'&&P.key===j.project.key){closeBox();return applyJob(j)}if(P.topic||P.key)await keep();restore({...j.project,id:j.state==='制作中'?j.project.id:uid(),confirmed:false});if(j.state==='完成')await applyJob(j);else if(j.state==='制作中'&&!pending)await poll(j.id);else notify(j.note);return}
  if(a==='settings')return modal('本机设置',hint('H3 · 127.0.0.1:4790　'+esc($('health').textContent))+'<p>中文 ASR · '+(M.asr?'已发现运行环境':'未配置，生成后按文稿估时')+'</p><p>文本模型 · '+esc(M.model)+'</p><p>表演导演 · '+(M.director?'已载入表演规则':'随包基础指令')+'</p><p>视频和参考音交给本机 H3。AI 编写、拟题、导演和混剪会调用文本模型，可能联网。详情见工作室目录的接入说明。</p>'+btn('health','重新检查 H3'))
  if(a==='health')return health()
 }

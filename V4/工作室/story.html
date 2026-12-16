@@ -316,7 +316,9 @@ function reset(q){$('product').open=!q.shots.length;tell(q.shots.length?'点时�
 $('bring').onclick=()=>{if(!safe())return;work(async()=>{
  let t=JSON.parse(localStorage.getItem('voiceDraft3')||'{}')
  if(!t.key||!t.subs||!t.frames)throw Error('先回首页载入体验样片，或生成自己的原片并应用字幕。')
- let rows=t.subs.trim().split(/\n/).filter(l=>l.trim()).map(l=>{let [a,b,...r]=l.trim().split(/\s+/);return {a:Math.round(+a*24),b:Math.round(+b*24),text:r.join(' ')}})
+ let rows=t.subs.trim().split(/\n/).filter(l=>l.trim()).map(l=>{let [a,b,...r]=l.trim().split(/\s+/);// 与 render.pair 的 Python round 相同，恰好半帧时取偶数
+ const frame=x=>{const f=Number(x)*24,k=Math.floor(f);return f-k===0.5?k+(k&1):Math.round(f)};
+ return {a:frame(a),b:frame(b),text:r.join(' ')}})
  let q=fresh();q.format='9:16';q.brand=(t.title||t.topic||'口播').slice(0,22);q.volume=15;q.target=t.frames/24
  q.assets.push({type:'video',key:t.key,name:'首页口播',note:'首页原片，已按字幕起点切镜',duration:t.frames/24})
  for(let [i,row] of rows.entries()){
