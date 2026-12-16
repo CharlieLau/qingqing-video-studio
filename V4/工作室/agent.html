@@ -29,7 +29,7 @@
 <div class="row"><button class="ghost small" data-do="image">＋ 添加数字人</button><button class="ghost small" data-do="voice">试听与管理声音</button></div>
 <div class="bottom"><label><input type="checkbox" id="confirm"> 我已获准使用所选形象、参考音和台词</label>
 <div class="slot pad"><button class="soft wide" data-do="trial">生成试片</button><button class="solid wide" data-do="full">生成完整视频</button></div>
-<label><input type="checkbox" id="autoReview"> 试片后自动验收并生成停顿修订版</label><div class="bar"><button data-do="checkTake">验收试片</button><button data-do="lastTake">上次结果</button></div><div id="progress" role="status"></div><small id="notice"></small></div></div></div>
+<label><input type="checkbox" id="autoReview"> 试片后自动验收并修订停顿，选片带入整片</label><label><input type="checkbox" id="autoRetry"> 动作未通过时，让导演重拍一次并择优</label><div class="bar"><button data-do="checkTake">验收试片</button><button data-do="lastTake">上次结果</button></div><div id="progress" role="status"></div><small id="notice"></small></div></div></div>
 <div class="card"><div class="row"><h2>剪辑与交付</h2><div class="bar"><button class="ghost" data-do="auto">识别字幕</button><a href="/edit" target="_blank">精剪练习 ↗</a></div></div>
 <div class="rail" id="rail"></div><div id="cueLine"></div>
 <div class="tools"><button data-do="mix">✦ AI 混剪</button><button data-do="cover">录屏覆盖</button><button data-do="caption">字幕模板</button><button data-do="music">配乐</button><button data-do="review">审片</button><button data-do="export" class="solid">导出成片 ↗</button></div><div id="result"></div></div>
@@ -58,11 +58,11 @@ function stash(){collect();localStorage.setItem('voiceDraft3',JSON.stringify(P))
 async function keep(){stash();await save('projects',P)}
 const assets=k=>M.assets.filter(a=>a.kind===k);
 function fillAssets(){for(let k of ['image','voice'])$(k).innerHTML=options([...(M.host?[['host',k==='image'?(M.profile==='庆庆'?'庆庆 · 书房':M.profile+' · 形象'):(M.profile==='庆庆'?'庆庆 · 自然':M.profile+' · 声音')]]:[]),...assets(k).map(a=>[a.id,a.name])],P[k])||opt('','请添加授权素材','')}
-function counter(){$('count').textContent=lines().length+' 镜  ·  '+$('text').value.replace(/\s/g,'').length+' 字  ·  约 '+(lines().length*158/24).toFixed(1)+' 秒'}
+function counter(){$('count').textContent=lines().length+' 镜  ·  '+$('text').value.replace(/\s/g,'').length+' 字  ·  约 '+(lines().reduce((n,t,i)=>n+(P?.shots[i]?.line===t?P?.picks?.[i]?.frames||158:158),0)/24).toFixed(1)+' 秒'}
 function showShots(){
- $('shots').innerHTML=P.shots.map((s,i)=>'<div class="box '+(P.sample===i?'active':'')+'">'+row('<span class="num">'+String(i+1).padStart(2,'0')+'</span><b style="flex:1">'+esc(s.line)+'</b>'+btn('actor','调表演',i))+'<p>'+esc(s.beat)+'</p><div class="bar">'+(P.sample===i?'<span class="tag">试拍镜头</span>':btn('sample','设为试拍',i))+ (s.pauseMs?'<small>“'+esc(s.pauseAfter)+'” 后停 '+s.pauseMs/1000+' 秒</small>':'')+(s.line.length>24?'<span class="tag">建议拆短</span>':'')+'</div></div>').join('')||hint('写完文案后点“更新分镜”，也可以让 AI 设计表演。');counter()
+ $('shots').innerHTML=P.shots.map((s,i)=>'<div class="box '+(P.sample===i?'active':'')+'">'+row('<span class="num">'+String(i+1).padStart(2,'0')+'</span><b style="flex:1">'+esc(s.line)+'</b>'+btn('actor','调表演',i))+'<p>'+esc(s.beat)+'</p><div class="bar">'+(P.sample===i?'<span class="tag">试拍镜头</span>':btn('sample','设为试拍',i))+ (s.pauseMs?'<small>“'+esc(s.pauseAfter)+'” 后停 '+s.pauseMs/1000+' 秒</small>':'')+(P.picks?.[i]?'<span class="tag">整片选用 · '+P.picks[i].frames+' 帧'+(P.picks[i].passed?'':' · 待复核')+'</span>'+btn('showPick','看选片',i)+btn('unpin','解除选片',i):'')+(s.line.length>24?'<span class="tag">建议拆短</span>':'')+'</div></div>').join('')||hint('写完文案后点“更新分镜”，也可以让 AI 设计表演。');counter()
 }
-function sync(){collect();P.shots=lines().map((t,i)=>P.shots[i]?.line===t?P.shots[i]:fresh(t));P.sample=Math.min(P.sample,Math.max(0,P.shots.length-1));showShots();stash()}
+function sync(){collect();if(Object.keys(P.picks||{}).some(k=>+k>=lines().length)){if(!confirm('删去的镜头也将解除选片。继续吗？'))throw Error('已取消');for(const k of Object.keys(P.picks))if(+k>=lines().length)delete P.picks[k]}P.shots=lines().map((t,i)=>P.shots[i]?.line===t?P.shots[i]:fresh(t));P.sample=Math.min(P.sample,Math.max(0,P.shots.length-1));showShots();stash()}
 function play(src,caption){vid.pause();vid.hidden=!src;$('portrait').hidden=!!src;$('flag').textContent=caption;
  if(src){$('flag').hidden=caption.includes('成片')||caption.includes('已导出')||caption.includes('审片');vid.src=url+src}else{$('flag').hidden=false;vid.removeAttribute('src');vid.load();$('portrait').src=P.image?url+'file/image/'+P.image:url+'src/C';if(!P.image){vid.hidden=false;$('portrait').hidden=true;vid.src=url+'src/C';$('flag').textContent='教学原片 C · 未配置人物'}}}
 function showCue(time){
@@ -87,7 +87,7 @@ function restore(p){
  play(P.key?'src/'+P.key:null,P.key?'项目原片':'形象参考');showShots();rail();stash();closeBox()
 }
 function downloadName(v,k){return v+'-'+({mp4:'成片',srt:'字幕',vtt:'字幕',json:'制作单'})[k]+'.'+k}
-function source(key,frames,subs,kind){delete P.takeReport;delete P.trialJob;if(P.key&&P.key!==key)notify('原片已替换，请检查旧标题');delete P.captionBackup;Object.assign(P,{key,frames,subs,source:kind,screen:'',over:null,layers:[],task:'',version:'',issues:[],bound:kind==='import'?'':sig(P)});play('src/'+key,kind==='trial'?'试片':kind==='full'?'整条口播':'导入口播');rail();stash()}
+function source(key,frames,subs,kind){delete P.competition;delete P.takeReport;delete P.trialJob;if(P.key&&P.key!==key)notify('原片已替换，请检查旧标题');delete P.captionBackup;Object.assign(P,{key,frames,subs,source:kind,screen:'',over:null,layers:[],task:'',version:'',issues:[],bound:kind==='import'?'':sig(P)});play('src/'+key,kind==='trial'?'试片':kind==='full'?'整条口播':'导入口播');rail();stash()}
 function upload(accept,fn){let f=document.createElement('input');f.type='file';f.accept=accept;f.onchange=async()=>{try{let file=f.files[0];if(file){notify('正在读取…');await fn(file)}}catch(e){notify(e.message)}};f.click()}
 function lib(k){let title={voice:'音色库',image:'数字人',screen:'录屏素材',bed:'配乐库'}[k];
  let all=[...(M.host&&['image','voice'].includes(k)?[{id:'host',name:k==='voice'?(M.profile==='庆庆'?'庆庆 · 自然':M.profile+' · 声音'):(M.profile==='庆庆'?'庆庆 · 书房':M.profile+' · 形象')}]:[]),...assets(k)];
@@ -119,17 +119,39 @@ function verdict(r){
  }
  if(r.issues.length)h+='<p>'+esc(r.issues.join(' · '))+'</p>';
  h+='<div class="bar pad">'+btn('compareTake','看原片','original')+(r.key!==r.original?btn('compareTake','看修订版','key')+(P.key===r.original?btn('adoptTake','另存修订副本','','solid'):''):'')+'</div><div id="reviewPlay"></div>';
+ if(P.competition){
+ h+=box('<b>'+esc('整片选用 · '+(P.competition.candidates[0].report.key===r.key?'首拍':'重拍')+(r.deltaFrames?'修订版':'原片'))+'</b><p>先核对台词与停顿，再比较通过数、未达成数。相同保留首拍。</p>'+P.competition.candidates.map((c,i)=>row(btn('previewCandidate',(i?'重拍':'首拍')+(c.report.deltaFrames?'修订版':'原片'),i)+'<small>'+c.rank[1]+' 项通过 · '+(-c.rank[2])+' 项未达成'+(c.rank[0]?'':' · 不可选')+'</small>'+(c.rank[0]?btn('selectCandidate','选入整片',i):''))).join('')+'<div id="abVideo"></div>')
+ }else if(P.trialJob){
+ h+=row(btn('pinTake','选入整片')+btn('retryTake','按意见重拍并择优'))
+ }
  modal('试片验收 · '+r.frames+' 帧',h)
 }
-async function inspectTake(vision){
+function pinPick(pin){P.picks={...P.picks,[pin.index]:pin};showShots()}
+async function recordPick(){
+ const pin=await agent('pin',{job:P.trialJob,report:P.takeReport.id});
+ need(!P.bound||P.bound===sig(collect()),'表演已更改，请载入原任务');
+ pinPick(pin);await keep();return pin
+}
+async function retryTake(){
+ const pin=await recordPick();
+ const job=await agent('start',{mode:'retry',project:{...P,sample:pin.index,retryFrom:pin,confirmed:true}});
+ closeBox();return poll(job.id)
+}
+async function inspectTake(vision,auto=false,retry=false){
  const j=P.trialJob||P.task, key=P.key;
+ need(!P.competition,'这是择优结果，请点上次结果查看两版');
  need(P.source==='trial'&&j,'先生成一镜试片，或从制作任务载入');
  const p=P;
  $('progress').textContent='正在核对原声、修订停顿和审看实片…';
  try{
  let r=await agent('performance',{job:j,key,vision});
  need(P===p&&P.key===key,'镜头已切换，请回到原项目');
- P.takeReport=r;await keep();verdict(r)
+ P.takeReport=r;await keep();
+ if(auto){
+   if(retry&&r.visual?.items.some(x=>x.state!=='通过'))return await retryTake();
+   await recordPick()
+ }
+ verdict(r)
  }finally{if(P===p)$('progress').textContent='试片已保留'}
 }
 async function poll(id){
@@ -138,7 +160,7 @@ async function poll(id){
  $('progress').textContent=j.note;
  if(j.state==='制作中'){await new Promise(r=>setTimeout(r,2200));continue}
  need(j.state==='完成',j.note);
- if(P.id===j.project.id&&(j.mode==='asr'?P.key===j.project.key:sig(collect())===sig(j.project)))await applyJob(j);else notify('任务已完成，当前草稿有变化。请从制作任务载入。');break
+ if(P.id===j.project.id&&(j.mode!=='full'||JSON.stringify(P.picks||{})===JSON.stringify(j.project.picks||{}))&&(j.mode==='asr'?P.key===j.project.key:sig(collect())===sig(j.project)))await applyJob(j);else notify('任务已完成，当前草稿有变化。请从制作任务载入。');break
  }}finally{pending='';$('progress').className='';await latest()}
 }
 let captionChoice=null;
@@ -155,11 +177,18 @@ async function applyJob(j,approved=false){
   }
  }
 
- let n=j.mode==='asr'?P.frames:(j.results.length*158);
+ if(j.mode==='retry'){
+   const w=j.winner;
+   source(j.key,j.frames,j.subs,'trial');P.takeReport=w;P.task=j.id;P.issues=j.issues;
+   P.competition={job:j.id,note:j.note,candidates:j.candidates};
+   pinPick({job:j.id,index:j.project.sample,report:w.id,key:w.key,frames:w.frames,passed:!j.issues.length});
+   $('notice').textContent=j.issues.join(' ');await keep();return verdict(w)
+ }
+ let n=j.mode==='asr'?P.frames:(j.frames??j.results.length*158);
  if(j.mode!=='asr')source(j.key,n,j.subs,j.mode);else P.subs=j.subs;
- if(j.mode==='trial')P.trialJob=j.id;
+ if(j.mode==='trial')P.trialJob=j.id;if(j.mode==='full'){P.assembly=j.results;P.assembledPicks=JSON.stringify(j.project.picks||{})}
  P.issues=j.issues;P.task=j.id;$('notice').textContent=j.issues.join(' ');$('progress').textContent=j.note;await keep();rail()
- if(j.mode==='trial'&&j.project.autoReview&&P.id===j.project.id)await inspectTake(true)
+ if(j.mode==='trial'&&j.project.autoReview&&P.id===j.project.id)await inspectTake(true,true,j.project.autoRetry)
 }
 function review(){
  need(P.version,'请先导出待审版本');play('play/'+P.version,'审片 · '+P.version);vid.scrollIntoView({block:'center'});
@@ -184,6 +213,31 @@ function pitchResult(id){
  $('pitchOutput').innerHTML='<p>版本 '+esc(id)+'</p><div class="bar">'+['mp4','srt','json'].map(x=>'<a href="'+url+'result/'+id+'/'+x+'" download="'+downloadName(id,x)+'">'+x.toUpperCase()+'</a>').join('')+btn('folderPitch','打开目录',id)+'</div>';pitchPlay('play/'+id)
 }
 async function doIt(a,i,b){
+ if(a==='showPick'){
+ const pin=P.picks[i];
+ const j=await agent('job',{id:pin.job});
+ const c=j.candidates?.find(x=>x.report.id===pin.report);
+ const details=c?.report.visual?.items||[];
+ modal('第 '+(Number(i)+1)+' 镜 · 整片选用 '+pin.frames+' 帧',
+ '<video controls playsinline style="width:100%;max-height:42vh" src="'+url+'src/'+pin.key+'"></video>'+
+ hint('选片编号 '+pin.key.slice(0,12))+
+ details.map(x=>box(esc(x.state+' · '+x.why))).join(''));return}
+ if(a==='unpin'){delete P.picks[i];showShots();return keep()}
+ if(a==='pinTake'){await recordPick();closeBox();return notify('已选入整片')}
+ if(a==='retryTake'){
+ need(!pending,'已有任务进行中');need($('confirm').checked,'请先核对并勾选形象、声音和台词授权');
+ if(!confirm('按原标准复审，最多再用 H3 拍一次。会发送审片意见、台词和画面给模型，可能计费。继续吗？'))return;
+ return retryTake()}
+ if(a==='previewCandidate'||a==='selectCandidate'){
+ const c=P.competition.candidates[i],r=c.report;
+ if(a==='previewCandidate'){
+ $('abVideo').innerHTML='<p>'+esc(i==='0'?'首拍':'重拍')+' · '+r.frames+' 帧</p>'+ (r.visual?.items||[]).map(t=>'<p>'+esc(t.state+' · '+t.why)+'</p>').join('')+'<video controls autoplay style="width:100%;max-height:36vh" src="'+url+'src/'+r.key+'"></video>';$('abVideo').scrollIntoView({block:'nearest'});return}
+ need(c.rank[0]&&P.bound===sig(collect()),'候选无效或已换稿');
+ const comp=P.competition,idx=Object.values(P.picks||{}).find(p=>p.job===comp.job)?.index;
+ need(idx!==undefined,'已解除选片，请从制作任务重开');
+ source(r.key,r.frames,c.subs,'trial');P.takeReport=r;P.competition=comp;P.task=comp.job;
+ pinPick({job:comp.job,index:idx,report:r.id,key:r.key,frames:r.frames,passed:r.visual.items.every(t=>t.state==='通过')});
+ closeBox();return keep()}
  if(a==='checkTake'){
  if(!confirm('本地识别台词并自动修订有把握的停顿。将抽帧和表演标准发给配置的模型，可能联网计费，继续吗？'))return;
  return inspectTake(true)}
@@ -200,8 +254,8 @@ async function doIt(a,i,b){
  const r=P.takeReport;need(!P.bound||P.bound===sig(P),'表演或台词已变化，请重开原任务');need(P.key===r.original,'已切换原片');
  need(!P.layers?.length&&!P.screen,'请先移除已添加的覆盖，再调整时间线');
  if(!confirm('另存为新项目并按修订音轨重排字幕，原项目中的手改字幕保留。继续吗？'))return;
- await keep();P={...clone(P),id:uid(),topic:(P.topic||'试片')+' · 修订'};
- source(r.key,r.frames,r.subs,'trial');P.takeReport=r;closeBox();return keep()}
+ if(P.trialJob)await recordPick();await keep();P={...clone(P),id:uid(),topic:(P.topic||'试片')+' · 修订'};
+ const comp=P.competition;source(r.key,r.frames,r.subs,'trial');P.takeReport=r;P.competition=comp;closeBox();return keep()}
  if(a==='planOne'){
  if(!confirm('把这句台词、表演要求和创作要求发送给配置的文本模型，可能联网计费，继续吗？'))return;
  const panel=$('criteria'),goal=$('beat').value.trim(),line=P.shots[i].line;
@@ -268,10 +322,13 @@ async function doIt(a,i,b){
  if(a==='title'){$('title').value=i;return stash()}
  if(a==='trial'||a==='full'||a==='auto'){
  need(!pending,'当前任务还在执行');if(a!=='auto'){sync();need(P.shots.length>0&&P.shots.length<=12,'请准备 1～12 行台词');need(P.shots.every(x=>x.line.length<=42),'每行最多 42 字，请拆镜');need($('confirm').checked,'请确认素材使用授权');need(P.image&&P.voice,'请选择形象和参考音');
+ if(a==='trial'&&$('autoRetry').checked){$('autoReview').checked=true;if(!confirm('动作未达成或待核实时，将发送审片意见给导演并额外拍摄至多一次，自动选择版本。继续吗？'))return}
+ if(a==='full'&&P.source==='trial'&&P.takeReport&&!Object.values(P.picks||{}).some(x=>x.report===P.takeReport.id)&&!confirm('当前试片尚未选入整片。取消后可在上次结果中选入。仍按现有选片生成？'))return;
+ if(a==='full'&&Object.values(P.picks||{}).some(x=>!x.passed)&&!confirm('选片仍有动作待确认。确定用所选版本组装整片？'))return;
  if(a==='trial'&&$('autoReview').checked&&!confirm('自动验收需要把试片抽帧和表演标准发给配置的模型，可能联网计费。会保留原片，继续吗？'))return;
- if(!confirm('将通过本机 H3 制作 '+(a==='full'?P.shots.length:1)+' 镜。相同镜头复用，其他镜头会占用显卡。确认台词和表演？'))return
+ if(!confirm((a==='full'?'整片共 '+P.shots.length+' 镜，已选用 '+Object.keys(P.picks||{}).length+' 镜。其余镜头按需调用 H3。':'将通过本机 H3 制作一镜试片。')+'确认台词和表演？'))return
  }else need(P.key,'请先导入口播');
- await keep();let j=await agent('start',{mode:a==='auto'?'asr':a,project:{...P,autoReview:a==='trial'&&$('autoReview').checked,confirmed:$('confirm').checked}});return await poll(j.id)
+ await keep();let j=await agent('start',{mode:a==='auto'?'asr':a,project:{...P,autoRetry:a==='trial'&&$('autoRetry').checked,autoReview:a==='trial'&&$('autoReview').checked,confirmed:$('confirm').checked}});return await poll(j.id)
  }
  if(a==='raw'){need(P.key,'还没有原片');return play('src/'+P.key,'口播原片')}
  if(a==='previous'||a==='next'){vid.pause();vid.currentTime=Math.max(0,vid.currentTime+(a==='next'?1:-1)/24);return}
@@ -310,8 +367,9 @@ async function doIt(a,i,b){
  if(a==='export'){
  need(P.key,'请先生成完整口播或导入视频');need(P.title&&P.subs,'请填写标题并核对字幕');
  need(!P.bound||P.bound===sig(P),'台词、表演或参考素材已有变化。请重新生成对应镜头，或重开原任务。');
+ if(P.source==='full'&&P.assembledPicks)need(P.assembledPicks===JSON.stringify(P.picks||{}),'选片已改变，请重新生成整片');
  if(P.source==='trial'&&!confirm('当前只有试片，确定只导出这一镜？'))return
- const snap=JSON.stringify(P);let out=await api('render',{key:P.key,sourceHash:P.key,frames:P.frames,subs:P.subs,title:P.title,style:P.style,caption:P.caption,music:P.music,bed:P.bed||'',screen:P.screen||'',over:P.over||null,layers:P.layers||[],projectId:P.id,job:P.task||''});
+ const snap=JSON.stringify(P);let out=await api('render',{key:P.key,sourceHash:P.key,assembly:P.source==='full'?P.assembly:undefined,frames:P.frames,subs:P.subs,title:P.title,style:P.style,caption:P.caption,music:P.music,bed:P.bed||'',screen:P.screen||'',over:P.over||null,layers:P.layers||[],projectId:P.id,job:P.task||''});
  need(snap===JSON.stringify(collect()),'导出时项目有变动，已生成的文件请到精剪练习的作品列表查看');P.version=out.id;play('play/'+out.id,'成片 · '+out.id);rail();await keep();notify('已导出 '+out.id);return
  }
  if(a==='folder')return api('open',P.version)

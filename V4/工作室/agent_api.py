@@ -98,27 +98,44 @@ def execute(j):
             return
         image=asset('image',p['image']);voice=asset('voice',p['voice'])
         need([sha(image),sha(voice)]==j['refs'],'参考素材已变化')
+        import casting
+        if j['mode']=='retry':
+            return casting.finish(j,image,voice,update)
         shots=p['shots']
+        picks=p.get('picks',{}) if j['mode']=='full' else {}
+        need(isinstance(picks,dict),'选片清单无效')
+        chosen={}
+        for k,pin in picks.items():
+            need(k in map(str,range(len(shots))),'已选镜头不在当前稿件中，请解除选片')
+            chosen[int(k)]=casting.resolve(pin,shots[int(k)],j['refs'],int(k))
+        offset=0
         selected=[p['sample']] if j['mode']=='trial' else range(len(shots))
         for ix in selected:
             shot=shots[ix]
-            update(note=f'第 {ix+1} 镜 · H3 排队或生成中')
-            path,hit=shoot(dict(shot,custom=p['image']!='host' or profile()!='庆庆'),image,voice)
+            update(note=f'第 {ix+1} 镜 · '+('载入已选版本' if ix in chosen else 'H3 排队或生成中'))
+            if ix in chosen:
+                path,report=chosen[ix];hit=True
+                if not casting.passed(report):notes.append(f'镜 {ix+1} · 已选用，表演仍需复核')
+            else:
+                path,hit=shoot(dict(shot,custom=p['image']!='host' or profile()!='庆庆'),image,voice)
             key=store_media(path);update(note=f'第 {ix+1} 镜 · 对齐声音和台词')
             lines,raw,issues=caption(path,shot['line'])
-            offset=158*len(paths)
+            n=probe(path)
             rows.extend([[a+offset,b+offset,t] for a,b,t in lines])
             notes.extend(f'镜 {ix+1} · '+e for e in issues)
-            paths.append(path);results.append(dict(index=ix,key=key,reused=hit,raw=raw,subs=text_rows(lines)))
+            paths.append(path);results.append(dict(index=ix,key=key,reused=hit,raw=raw,subs=text_rows(lines),
+                frames=n,start=offset,pick=picks.get(str(ix))))
+            offset+=n
             update(results=results)
         key=master(paths)
-        update(state='完成',key=key,issues=notes,subs=text_rows(rows),note=f'共 {len(paths)} 镜，复用 {sum(x["reused"] for x in results)} 镜')
+        need(probe(rr.file(key))==offset,'组装总帧数与选片不一致')
+        update(state='完成',key=key,frames=offset,issues=notes,subs=text_rows(rows),note=f'共 {len(paths)} 镜，复用 {sum(x["reused"] for x in results)} 镜')
     except Exception as e:
         update(state='失败',note=str(e).splitlines()[0][:240] if str(e) else '任务失败')
     finally:
         with guard:active.discard(j['id'])
 def start(p,mode):
-    need(mode in ('trial','full','asr'),'无此任务')
+    need(mode in ('trial','full','asr','retry'),'无此任务')
     if mode!='asr':
         need(p.get('confirmed') is True,'请确认形象、音色和台词授权')
         need(1<=len(p['shots'])<=12 and 0<=p['sample']<len(p['shots']),'请先分镜，最多 12 镜')
@@ -145,6 +162,9 @@ def upload(kind,raw):
         f.replace(dest)
     return key
 def action(op,p):
+    if op=='pin':
+        from casting import receipt
+        return receipt(read(DATA/'jobs'/(ident(p['job'])+'.json')),read(DATA/'performance'/(ident(p['report'])+'.json')))
     if op=='performance':
         from take_review import review_job
         return review_job(p)
