@@ -54,7 +54,7 @@ const fresh=line=>({line,goal:'',beat:'自然讲述 · 轻微点头',voice:emoti
 const lines=()=>$('text').value.split(/\n/).map(x=>x.trim()).filter(Boolean);
 function collect(){fields.forEach(k=>P[k]=$(k).value);return P}
 const sig=p=>JSON.stringify([p.text,p.shots,p.image,p.voice]);
-function stash(){collect();localStorage.setItem('voiceDraft3',JSON.stringify(P));$('workname').textContent='本机草稿 · '+(P.topic||'未命名').slice(0,20)}
+function stash(){collect();localStorage.setItem('voiceDraft3:@@WORKSPACE@@',JSON.stringify(P));$('workname').textContent='本机草稿 · '+(P.topic||'未命名').slice(0,20)}
 async function keep(){stash();await save('projects',P)}
 const assets=k=>M.assets.filter(a=>a.kind===k);
 function fillAssets(){for(let k of ['image','voice'])$(k).innerHTML=options([...(M.host?[['host',k==='image'?(M.profile==='庆庆'?'庆庆 · 书房':M.profile+' · 形象'):(M.profile==='庆庆'?'庆庆 · 自然':M.profile+' · 声音')]]:[]),...assets(k).map(a=>[a.id,a.name])],P[k])||opt('','请添加授权素材','')}
@@ -206,8 +206,22 @@ function setPart(i,k,name){
  $('sub'+i).value=k===designs[design].slots[i].key?designs[design].slots[i].subs:'';
  $('previewPitch').pause();$('previewPitch').hidden=true;
 }
+function frame(x){const f=Number(x)*24,k=Math.floor(f);return f-k===0.5?k+(k&1):Math.round(f)}
 function pitchPlay(path,start=0,end=undefined){
- let v=$('previewPitch');v.pause();v.ontimeupdate=null;v.src=url+path;v.hidden=false;if(start)v.currentTime=start;if(end)v.ontimeupdate=()=>{if(v.currentTime>=end)v.pause()};v.scrollIntoView({block:'center'});v.play().catch(()=>{});
+ const v=$('previewPitch');
+ cancelAnimationFrame(v.stopFrame);v.onplaying=v.ontimeupdate=v.onpause=null;v.pause();
+ v.src=url+path;v.hidden=false;if(start)v.currentTime=start;
+ if(end!==undefined){
+   const check=()=>{
+     cancelAnimationFrame(v.stopFrame);
+     if(v.paused||!v.isConnected)return;
+     if(v.currentTime>=end){v.pause();v.currentTime=end;return}
+     v.stopFrame=requestAnimationFrame(check);
+   };
+   v.onplaying=v.ontimeupdate=check;
+   v.onpause=()=>{if(v.paused)cancelAnimationFrame(v.stopFrame)};
+ }
+ v.scrollIntoView({block:'center'});v.play().catch(()=>{});
 }
 function pitchResult(id){
  $('pitchOutput').innerHTML='<p>版本 '+esc(id)+'</p><div class="bar">'+['mp4','srt','json'].map(x=>'<a href="'+url+'result/'+id+'/'+x+'" download="'+downloadName(id,x)+'">'+x.toUpperCase()+'</a>').join('')+btn('folderPitch','打开目录',id)+'</div>';pitchPlay('play/'+id)
@@ -270,7 +284,7 @@ async function doIt(a,i,b){
  if(a==='pitch'){designs=await api('promo/list',{});return trailerView(Object.keys(designs)[0])}
  if(a==='pitchHistory'){let items=await api('promo/history',{});return modal('宣传片历史',btn('pitch','新做一条')+items.map(x=>row(esc(x.title+' · '+x.id)+btn('restorePitch','重开',x.id))).join('')+(items.length?'':hint('还没有导出过宣传片')))}
  if(a==='restorePitch'){let p=await api('promo/load',{id:i});trailerView(p.kind,p);return pitchResult(i)}
- if(a==='rangePitch'){const z=Math.round(24*+$('begin'+i).value)/24;need(z>=0,'起点不可为负');return pitchPlay('src/'+parts[i].key,z,z+designs[design].slots[i].frames/24)}
+ if(a==='rangePitch'){const z=frame($('begin'+i).value)/24;need(z>=0,'起点不可为负');return pitchPlay('src/'+parts[i].key,z,z+designs[design].slots[i].frames/24)}
  if(a==='seeRaw')return pitchPlay('src/'+parts[i].key)
  if(a==='defaultSlot')return setPart(i,designs[design].slots[i].key,'随课原片')
  if(a==='takeHere')return setPart(i,P.key,'当前项目原片')
@@ -351,7 +365,9 @@ async function doIt(a,i,b){
  }
  if(a==='applyCover'){
  let clip=assets('screen').find(c=>c.id===$('clipId').value),ar=$('range').value.trim().split(/\s+/).map(Number);
- if(clip){need(P.key&&ar.length===2&&ar[0]>=0&&ar[1]>ar[0]&&ar[1]*24<=P.frames+.5&&(ar[1]-ar[0])*24<=clip.frames+.5,'覆盖范围须在口播内并且不长于录屏');let layers=P.layers||[];need(!layers.some(c=>Math.round(c.range[0]*24)<Math.round(ar[1]*24)&&Math.round(c.range[1]*24)>Math.round(ar[0]*24)),'与已有画面重叠，先移除或调整时间');need(layers.length<12,'最多 12 处覆盖');P.layers=[...layers,{key:clip.id,range:ar,label:clip.name}].sort((a,b)=>a.range[0]-b.range[0]);P.over=null;P.screen=''}else{need(false,'请先选择一条素材')}closeBox();rail();return stash()}
+ 
+ const [lo,hi]=ar.map(frame);
+ if(clip){need(P.key&&ar.length===2&&ar[0]>=0&&hi>lo&&hi<=P.frames&&hi-lo<=clip.frames,'覆盖范围须在口播内并且不长于录屏');let layers=P.layers||[];need(!layers.some(c=>frame(c.range[0])<hi&&frame(c.range[1])>lo),'与已有画面重叠，先移除或调整时间');need(layers.length<12,'最多 12 处覆盖');P.layers=[...layers,{key:clip.id,range:ar,label:clip.name}].sort((a,b)=>a.range[0]-b.range[0]);P.over=null;P.screen=''}else{need(false,'请先选择一条素材')}closeBox();rail();return stash()}
  if(a==='acceptASR'){
  const c=captionChoice;need(c&&c.id===P.id&&c.key===P.key&&c.old===P.subs,'草稿已变化，请重新核对');
  captionChoice=null;closeBox();return applyJob(c.job,true)}
@@ -406,7 +422,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button[dat
 for(let k of fields)$(k).addEventListener(k==='voice'||k==='image'?'change':'input',()=>{stash();counter();if(k==='image'||k==='voice'){$('confirm').checked=false;if(k==='image')play(null,'形象参考')}})
 vid.ontimeupdate=()=>{showCue(vid.currentTime);if(vid.duration){$('phase').textContent=vid.currentTime.toFixed(3)+' / '+vid.duration.toFixed(2)+' 秒';document.querySelectorAll('.playhead').forEach(n=>n.style.left=vid.currentTime/vid.duration*100+'%')}};
 $('rail').onclick=e=>{let el=e.target.closest('.track');if(el&&vid.duration){vid.pause();vid.currentTime=(e.clientX-el.getBoundingClientRect().left)/el.clientWidth*vid.duration}};
-(async()=>{await latest();$('env').textContent=M.asr?'本机字幕 · 24 fps':'手动校时 · 24 fps';let local=localStorage.getItem('voiceDraft3');restore(local?JSON.parse(local):M.projects[0]||example);health();
+(async()=>{await latest();$('env').textContent=M.asr?'本机字幕 · 24 fps':'手动校时 · 24 fps';let local=localStorage.getItem('voiceDraft3:@@WORKSPACE@@');if(!local){
+   const old=localStorage.getItem('voiceDraft3')
+   if(old){
+     try{
+       const legacy=JSON.parse(old);
+       if(legacy?.id&&M.projects.some(x=>x.id===legacy.id)&&confirm('当前目录有同编号的旧项目。要恢复旧版浏览器草稿吗？取消会打开已保存的项目。'))local=old
+     }catch(e){notify('旧草稿格式异常，请从我的项目打开')}
+   }
+ }
+ restore(local?JSON.parse(local):M.projects[0]||example);health();
  const j=M.jobs.find(x=>x.state==='制作中'&&x.project.id===P.id);if(j)await poll(j.id)
 })().catch(e=>notify(e.message))
 </script></html>

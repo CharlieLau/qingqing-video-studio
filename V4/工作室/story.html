@@ -314,7 +314,7 @@ $('redo').onclick=()=>restore(future,past)
 function change(){checkpoint();$('out').innerHTML='';dirty=true;index=Math.min(index,Math.max(0,p.shots.length-1));frame=start(index);playing=false;render()}
 function reset(q){$('product').open=!q.shots.length;tell(q.shots.length?'点时间轴选镜。可拖动播放头下方的进度条，用 ±1 帧看切点。':'先填写产品信息，然后添加一镜。');p=q;past=[];future=[];latest=JSON.stringify(p);flags();index=frame=0;dirty=playing=false;freeSources();$('out').innerHTML='';render()}
 $('bring').onclick=()=>{if(!safe())return;work(async()=>{
- let t=JSON.parse(localStorage.getItem('voiceDraft3')||'{}')
+ let t=JSON.parse(localStorage.getItem('voiceDraft3:@@WORKSPACE@@')||'{}')
  if(!t.key||!t.subs||!t.frames)throw Error('先回首页载入体验样片，或生成自己的原片并应用字幕。')
  let rows=t.subs.trim().split(/\n/).filter(l=>l.trim()).map(l=>{let [a,b,...r]=l.trim().split(/\s+/);// 与 render.pair 的 Python round 相同，恰好半帧时取偶数
  const frame=x=>{const f=Number(x)*24,k=Math.floor(f);return f-k===0.5?k+(k&1):Math.round(f)};

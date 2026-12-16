@@ -21,7 +21,18 @@ def assemble(out):
                 filters.append(label(f's{j}',t,784,36,'white')+f":enable='gte(n,{a})*lt(n,{b})'")
                 srt.append(f'{len(srt)+1}\n{stamp(position+a)} --> {stamp(position+b)}\n{t}\n\n')
             shot=d/f'{i}.mp4'
-            run(['ffmpeg','-v','error','-i',str(src),'-vf',','.join(filters),'-c:v','libx264','-preset','veryfast','-crf','15','-c:a','copy',str(shot)],d)
+            args=['ffmpeg','-v','error','-i',str(src)]
+            if rec['key']=='turn':
+                # Replay 14 frames from C under the new question, at five frames per source frame.
+                filters[1]+=":enable='lt(n,70)'"
+                filters.append(label('decision','剪辑选择　/　留还是剪',35,36,'0xffe3aa')+":enable='gte(n,70)'")
+                graph=('[1:v]trim=start_frame=110:end_frame=124,setpts=5*(PTS-STARTPTS),'
+                       'tpad=stop_mode=clone:stop_duration=1,fps=24,trim=end_frame=70[slow];'
+                       "[0:v][slow]overlay=enable='lt(n,70)':eof_action=pass,"+','.join(filters)+'[v]')
+                args+=['-i',str(MEDIA/'C.mp4'),'-filter_complex',graph,'-map','[v]','-map','0:a']
+            else:
+                args+=['-vf',','.join(filters)]
+            run(args+['-c:v','libx264','-preset','veryfast','-crf','15','-c:a','copy',str(shot)],d)
             paths.append(shot);position+=158
         join(out,paths)
         out.with_suffix('.srt').write_text(''.join(srt),encoding='utf8')

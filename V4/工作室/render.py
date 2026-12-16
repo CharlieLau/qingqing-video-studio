@@ -33,7 +33,7 @@ def file(key):
     need(isinstance(key,str) and re.fullmatch(r'(?:[ABC]|[a-f0-9]{64})',key),'素材编号有误')
     f=MEDIA/(key+'.mp4')
     need(f.is_file(),'素材丢失，请从备份找回')
-    need(len(key)==1 or key==sha(f),'素材已换，停止使用旧字幕。请重新导入')
+    need(len(key)==1 or key==sha(f),f'素材已换（{f.name}）。请恢复原文件，或重新导入后核对时间和字幕')
     return f
 def title(t):
     need(isinstance(t,str) and 0<len(t.strip())<=13 and t.isprintable(),'标题和每条字幕须为 1～13 个可见字符')

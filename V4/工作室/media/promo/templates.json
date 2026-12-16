@@ -58,7 +58,7 @@
     "slots": [
       {
         "key": "241887f05d92f1bd36c4a14516b361830247a67df653e0da60f19d69dbc5d59c",
-        "name": "A · 喜出望外",
+        "name": "上班 A",
         "start": 0,
         "at": 216,
         "frames": 84,
@@ -75,7 +75,7 @@
       },
       {
         "key": "8a7af24584a6bfaee641ec63e6ebe186d97aca7e0a3d56dcfe6c520eaa29bbf0",
-        "name": "B · 强颜欢笑",
+        "name": "上班 B",
         "start": 0,
         "at": 300,
         "frames": 84,

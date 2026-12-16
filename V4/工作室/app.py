@@ -1,9 +1,12 @@
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
+import hashlib
 import json,secrets,shutil,webbrowser,sys,tempfile,threading,os
 from render import BASE, MEDIA, OUT, need, sha, probe, file, render, load, reopen
 token=secrets.token_hex(20)
+# Browser storage is scoped to the origin, which may be reused by another copy.
+workspace_key=hashlib.sha256(os.path.normcase(str(BASE.resolve())).encode('utf8')).hexdigest()[:24]
 lock=threading.Lock()
 def info(k):
     f=file(k)
@@ -45,10 +48,10 @@ class Api(BaseHTTPRequestHandler):
         need(self.headers.get('Host')==self.server.server_address[0]+':'+str(self.server.server_port),'本机地址无效')
         path=urlsplit(self.path).path
         if self.command=='GET' and path=='/story':
-            return self.send((BASE/'story.html').read_text('utf-8-sig').replace('@@KEY@@',token).encode(),'text/html; charset=utf-8')
+            return self.send((BASE/'story.html').read_text('utf-8-sig').replace('@@KEY@@',token).replace('@@WORKSPACE@@',workspace_key).encode(),'text/html; charset=utf-8')
         if self.command=='GET' and path in ('/','/edit'):
-            if path=='/' and (BASE/'agent.html').exists():return self.send((BASE/'agent.html').read_text('utf8').replace('@@KEY@@',token).encode(),'text/html; charset=utf-8')
-            return self.send((BASE/'studio.html').read_text(encoding='utf8').replace('@@KEY@@',token).encode(),'text/html; charset=utf-8')
+            if path=='/' and (BASE/'agent.html').exists():return self.send((BASE/'agent.html').read_text('utf8').replace('@@KEY@@',token).replace('@@WORKSPACE@@',workspace_key).encode(),'text/html; charset=utf-8')
+            return self.send((BASE/'studio.html').read_text(encoding='utf8').replace('@@KEY@@',token).replace('@@WORKSPACE@@',workspace_key).encode(),'text/html; charset=utf-8')
         prefix='/'+token+'/'
         need(path.startswith(prefix),'请从工作台首页打开')
         action=path[len(prefix):]
