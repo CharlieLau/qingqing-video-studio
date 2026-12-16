@@ -1,0 +1,19 @@
+<!DOCTYPE html><meta charset=utf-8><title>改哪了 · 顶层 JSON 对照</title>
+<style>*{box-sizing:border-box}body{background:#edf0f8;margin:5% 7%;color:#172140;font:23px system-ui}header,section,article{display:flex;justify-content:space-between;align-items:center;gap:24px}b{font-size:38px}small{color:#596481}button{border:none;background:#4033ef;color:white;font:bold 22px system-ui;border-radius:32px;padding:15px 36px;cursor:pointer}section{margin-top:34px}label{flex:1;background:white;border-radius:22px;padding:24px}textarea{display:block;width:100%;height:325px;font:26px/1.5 Consolas;border:none;color:#303887;margin-top:20px}article{margin-top:14px;background:white;border-radius:16px;padding:15px 30px;font:26px Consolas}article>*{flex:1}article.hot{background:#d8ff77;color:#172140;font-weight:bold}main{margin-top:26px}</style>
+<header><b>⟐ 改哪了</b><small>JSON　/　顶层字段对照</small><button>对比配置</button></header>
+<section><label>上一次<textarea></textarea></label><label>这一次<textarea></textarea></label></section><main></main>
+<script>
+const $=x=>document.querySelector(x),[a,b]=document.querySelectorAll('textarea'),btn=$('button'),m=$('main'),obj={port:8080,retry:2,timeout:30,cache:true,mode:"auto"}
+a.value=JSON.stringify(obj,null,2);b.value=JSON.stringify({...obj,timeout:3},null,2)
+btn.onclick=()=>{
+ if(btn.innerText=='重新对比'){m.replaceChildren();$('section').style.display='';btn.innerText='对比配置';return}
+ if(btn.innerText=='只看变化'){m.querySelectorAll('article:not(.hot)').forEach(x=>x.remove());btn.innerText='重新对比';return}
+ try{let [x,y]=[a,b].map(t=>JSON.parse(t.value));if([x,y].some(t=>!t||Array.isArray(t)||typeof t!='object'))throw Error()
+ m.replaceChildren()
+ for(let k of new Set([...Object.keys(x),...Object.keys(y)])){let r=document.createElement('article'),val=o=>Object.hasOwn(o,k)?JSON.stringify(o[k]):'缺失'
+ for(let v of [k,val(x),'→',val(y)]){let s=document.createElement('span');s.innerText=v;r.append(s)}
+ if(val(x)!=val(y))r.className='hot';m.append(r)}
+ $('section').style.display='none';btn.innerText='只看变化'
+ }catch{m.innerText='请在左右两栏填写 JSON 对象'}
+}
+</script>

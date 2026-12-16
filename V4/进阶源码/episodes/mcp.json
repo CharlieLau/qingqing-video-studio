@@ -1,0 +1,11 @@
+{
+  "template": "tech",
+  "topic": "MCP",
+  "title": "工具从哪儿来？",
+  "line": "工具从哪儿来？先问问服务端，它能提供哪些工具。",
+  "speaker": "mcp.mp4",
+  "code": "tools/list",
+  "figure": "",
+  "caption": "列出工具 ≠ 执行工具",
+  "trim": 22
+}

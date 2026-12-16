@@ -1,0 +1,11 @@
+file 1.png
+duration 0.75
+file 1hit.png
+duration 0.25
+file 2.png
+duration 1.64
+file 2hit.png
+duration 0.36
+file 3.png
+duration 1.5
+file 3.png

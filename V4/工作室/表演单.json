@@ -1,0 +1,7 @@
+{
+  "name": "check01", "line": "它只标红，地址我自己换。",
+  "beat": "提醒同事，地址仍要自己改",
+  "voice": "Stress the limit gently. Slow down at the end.",
+  "acting": "Keep hands still. Give one small nod.",
+  "pauseAfter": "它只标红", "pauseMs": 300
+}

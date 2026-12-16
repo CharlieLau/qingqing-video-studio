@@ -1,0 +1,19 @@
+{
+  "id": "product",
+  "name": "产品操作演示",
+  "description": "适合软件录屏、客服流程或交互演示，支持按帧局部放大聚焦与变速播放。",
+  "component": "Product",
+  "required_fields": ["topic", "title", "line", "speaker", "screen"],
+  "one_of_fields": [],
+  "optional_fields": ["trim", "focus"],
+  "defaults": {
+    "trim": 0,
+    "focus": {
+      "from": 0,
+      "to": 1,
+      "scale": 1.0,
+      "rate": 1.0,
+      "origin": "50% 50%"
+    }
+  }
+}

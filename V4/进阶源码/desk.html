@@ -1,0 +1,193 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>庆庆 · 视频工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4fa;color:#16243e;font:15px/1.6 "Microsoft Yahei",sans-serif}header{background:#132544;color:white;padding:18px 5%;display:flex;justify-content:space-between}main,.grid-row{width:94%;max-width:1420px;margin:20px auto;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:18px}article{background:white;padding:22px;border-radius:18px;min-width:0}h2{margin:0 0 14px;font-size:19px}small,a{color:#3362c6}button,input,select,textarea{color:inherit;font:inherit;border-radius:9px;padding:10px;border:1px solid #dae1ef;margin:5px 0;width:100%;background:white}button{cursor:pointer;text-align:left;overflow-wrap:anywhere}button:hover,.active{background:#eaf0ff;border-color:#688cf3}button.primary{background:#214ebe;color:white;text-align:center}button:disabled{opacity:.6}video{width:100%;max-height:420px;background:#11203a;border-radius:12px}label{display:block;margin:10px 0}section{max-height:74vh;overflow:auto}p{overflow-wrap:anywhere}aside{color:#a33b1a}b{font-size:18px}em{font-style:normal;color:#126b58} @media(max-width:900px){main,.grid-row{display:block}article{margin-bottom:14px}section{max-height:260px}}
+</style>
+<div id="app"><header><b>庆庆　/　视频工作台</b><a style="color:white" href="/review">审片记录 ↗</a></header>
+<main>
+<article>
+  <h2>01　选题箱</h2>
+  <select v-model="filter">
+    <option v-for="s in ['全部','待选','已选','放弃']">{{s}}</option>
+  </select>
+  <section>
+    <button v-for="r in visible" :key="r.id" :data-id="r.id"
+            :class="{active:r.id===now.id}" @click="open(r)">
+      <small>{{r.status}}　{{r.links.length?'订阅':'样例'}}</small><br>
+      {{r.title}}
+    </button>
+  </section>
+</article>
+<article v-if="now.id"><h2>02　制作单</h2><strong>{{now.title}}</strong>
+<p v-for="link of now.links"><a :href="link.url" target="_blank" rel="noreferrer">查看原文 ↗ {{link.title}}</a></p>
+<label>人物镜头<select v-model="form.episode" @change="preset(form.episode)"><option v-for="(p,id) in ps" :value="id">{{p.speaker}}</option></select></label>
+<label>模板<select v-model="form.template"><option v-for="t in templates" :key="t.id" :value="t.id">{{t.name}}</option></select></label>
+<label>片头标题<input v-model="form.title" maxlength=32></label>
+<label>确认台词<textarea rows=3 v-model="form.line"></textarea></label>
+<label v-if="form.template=='tech'">代码示例<input v-model="form.code"></label>
+<label v-else-if="form.template=='product'">实拍文件名<input v-model="form.screen" placeholder="reminder.mp4"></label>
+<template v-else>
+  <label v-for="f in extraFields" :key="f">{{f}}<input v-model="form[f]" :placeholder="'填写 '+f"></label>
+</template>
+<small v-if="form.line!=ps[form.episode]?.line">这段话还没有匹配的镜头。保存稿件后先重拍。</small>
+<button @click="save('放弃')">放弃这条选题</button>
+<button @click="save('已选')">选定并保存台词</button>
+<button class="primary" @click="make">生成视频</button>
+<details>
+  <summary>第 12 课 · Harness 双镜成片</summary>
+  <p>核对已选 Harness 台词，再按 approved.json 合成。</p>
+  <label><input type="checkbox" v-model="submit" style="width:auto">
+    允许向视频 Provider 提交缺失的镜头</label>
+  <button @click="series">按确认稿生成封面和视频</button>
+</details>
+<aside role=status>{{msg}}</aside></article>
+<article v-else><h2>02　制作单</h2><p><small>请在左侧选题箱选择一条选题，或运行 <code>python desk.py examples</code> 导入示例。</small></p></article>
+<article><h2>03　制作进度</h2>
+<video v-if="playing" :src="'/clip/'+playing" controls></video>
+<p v-if="!jobs.length">选好一条内容后，生成的视频会出现在这里。</p>
+<div v-for="j in jobs"><button :data-state="j.state" @click="j.state=='完成' && (playing=j.id)"><em>{{j.state}}</em>　{{JSON.parse(j.spec).title}}<br><small>{{j.id.slice(0,10)}}　{{j.error || (j.state=='完成'?'点击回看':'')}}</small></button><a v-if="j.event=='series' && j.state=='完成'" :href="'/cover/'+j.id" target="_blank">查看封面</a>
+<p v-for="r in JSON.parse(j.spec).editor || []" :key="r.id">
+  剪辑提醒 #{{r.id}}　{{r.advice}}（例外：{{r.exclude}}）
+</p></div>
+</article></main>
+<div class="grid-row">
+  <article>
+    <h2>04　模板库与多 Agent 基座</h2>
+    <p><small>已注册模板（{{templates.length}}）：</small><span v-for="t in templates" :key="t.id" style="margin-right:8px"><em>{{t.name}}</em>({{t.id}})</span></p>
+    <p><small>CLI 基座：</small>{{agentStatus.claude_bin ? '已就绪' : '未检测到 claude'}}　<small>智谱 GLM：</small>{{agentStatus.glm_configured ? agentStatus.model : '未配置 ZHIPU_API_KEY'}}</p>
+    <p><small>隔离角色：</small>{{Object.values(agentStatus.roles || {}).join(' · ')}}</p>
+  </article>
+  <article>
+    <h2>05　统一资料库</h2>
+    <input v-model="assetQuery" @input="searchLib" placeholder="搜标签/摘要（如：窗边、红字）">
+    <p v-if="!assets.length"><small>暂无入库素材，可通过 POST /assets 或 library.py 注册。</small></p>
+    <p v-for="a in assets" :key="a.id"><em>[{{a.kind}}]</em> {{a.summary || a.path}} <small>{{a.fresh?'指纹一致':'文件已变更'}}</small></p>
+  </article>
+  <article>
+    <h2>06　持续学习复盘与审批</h2>
+    <div style="display:flex;gap:8px">
+      <select v-model="memProject" @change="loadRules"><option value="Harness">Harness</option><option value="绿泡泡">绿泡泡</option></select>
+      <select v-model="memRole" @change="loadRules"><option value="剪辑">剪辑</option><option value="编导">编导</option><option value="质检">质检</option></select>
+    </div>
+    <input v-model="retroNote" placeholder="输入审片退回理由，自动提炼候选经验">
+    <button @click="distillRule">提炼候选经验（不自动生效）</button>
+    <div v-for="r in rules" :key="r.id" style="margin-top:8px;padding-top:6px;border-top:1px solid #eee">
+      <small>#{{r.id}} [{{r.state}}]</small> {{r.advice}}
+      <div v-if="r.state==='候选'">
+        <input v-model="exceptions[r.id]" placeholder="必填：什么情况下不适用（反例）">
+        <button @click="approveRule(r.id)">确认反例并启用</button>
+      </div>
+      <div v-else-if="r.state==='启用'">
+        <small>反例：{{r.exception}}</small>
+        <button @click="withdrawRule(r.id)">撤回规则</button>
+      </div>
+    </div>
+  </article>
+</div></div>
+<script src="/vue.js"></script><script>
+async function api(path,data){
+ const r=await fetch(path,data?{method:'POST',headers:{'content-type':'application/json','X-Studio':'1'},body:JSON.stringify(data)}:{});
+ const result=await r.json();if(!r.ok)throw Error(JSON.stringify(result.detail));return result
+}
+Vue.createApp({
+  data:()=>({submit:false,rows:[],form:{},ps:{},now:{},jobs:[],playing:'',filter:'全部',msg:'',templates:[{id:'tech',name:'技术讲解'},{id:'product',name:'产品演示'}],agentStatus:{roles:{}},assets:[],assetQuery:'',rules:[],retroNote:'',exceptions:{},memProject:'Harness',memRole:'剪辑'}),
+  computed:{
+    visible(){
+      return this.rows.filter(r=>this.filter==='全部'||r.status===this.filter)
+    },
+    extraFields(){
+      const t = this.templates.find(x=>x.id===this.form.template)
+      if (!t) return []
+      const base = new Set(['topic','title','line','speaker','template'])
+      return [...(t.required_fields||[]), ...(t.one_of_fields||[])].filter(f=>!base.has(f))
+    }
+  },
+  async mounted(){
+    this.ps = await api('/presets')
+    this.rows = await api('/inbox')
+    if (this.rows.length) this.open?.(this.rows[0])
+    this.watchJobs?.()
+    this.loadStudioMeta?.()
+  },
+  methods:{
+    preset(id){
+      const p = this.ps[id]
+      this.form = {episode:id, template:p.template, line:p.line,
+        code:p.code||'', screen:p.screen||'', title:p.title}
+    },
+    open(row){
+      this.now = row
+      this.msg = ''
+      this.preset(this.ps[row.id] ? row.id : 'harness')
+      this.form.line = row.draft
+      this.form.title = row.title.slice(0,32)
+    },
+    async save(status){
+      const row = this.now
+      const data = {status, draft:this.form.line}
+      try {
+        const saved = await api('/choose/'+row.id, data)
+        Object.assign(row, saved)
+        if (this.now===row) this.msg = saved.status
+      } catch(e) { this.msg = e.message }
+    },
+    async make(){
+      try {
+        const job = await api('/make/'+this.now.id, this.form)
+        this.msg = (job.new?'已提交 ':'沿用任务 ') + job.id.slice(0,10)
+      } catch(e) { this.msg = e.message }
+    },
+    async watchJobs(){
+      try {
+        this.jobs = await api('/jobs')
+        const done = this.jobs.find(j=>j.state==='完成')
+        if (!this.playing && done) this.playing = done.id
+      } catch(e) { this.msg = '服务断开，请检查终端' }
+      setTimeout(()=>this.watchJobs(), 1500)
+    },
+    async series(){
+      try {
+        const r = await api('/series?submit='+this.submit, {})
+        this.msg = (r.new?'双镜任务 ':'沿用任务 ') + r.id.slice(0,10)
+      } catch(e) { this.msg = e.message }
+    },
+    async loadStudioMeta(){
+      try {
+        this.templates = await api('/templates')
+        this.agentStatus = await api('/agents/status')
+        await this.searchLib()
+        await this.loadRules()
+      } catch(e) {}
+    },
+    async loadRules(){
+      this.rules = await api('/memory/rules?project=' + encodeURIComponent(this.memProject) + '&role=' + encodeURIComponent(this.memRole))
+    },
+    async searchLib(){
+      this.assets = await api('/assets?q=' + encodeURIComponent(this.assetQuery || ''))
+    },
+    async distillRule(){
+      if (!this.retroNote.trim()) return
+      try {
+        await api('/memory/distill', {project:this.memProject, role:this.memRole, note:this.retroNote})
+        this.retroNote = ''
+        await this.loadRules()
+        this.msg = '已提炼候选经验，请填反例后启用'
+      } catch(e) { this.msg = e.message }
+    },
+    async approveRule(id){
+      try {
+        await api('/memory/approve/' + id, {exception: this.exceptions[id] || ''})
+        await this.loadRules()
+        this.msg = '规则 #' + id + ' 已启用'
+      } catch(e) { this.msg = e.message }
+    },
+    async withdrawRule(id){
+      try {
+        await api('/memory/withdraw/' + id, {})
+        await this.loadRules()
+        this.msg = '规则 #' + id + ' 已撤回'
+      } catch(e) { this.msg = e.message }
+    },
+  }
+}).mount('#app')
+</script></html>

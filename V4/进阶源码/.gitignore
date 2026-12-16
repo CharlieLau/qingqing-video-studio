@@ -1,0 +1,15 @@
+node_modules/
+private/
+public/
+out/
+.env*
+__pycache__/
+*.wav
+*.mp4
+*.png
+*.jpg
+*.log
+*.key
+*.xml
+
+/local.private.ps1

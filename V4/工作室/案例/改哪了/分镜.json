@@ -1,0 +1,126 @@
+{
+  "id": "ed0dd348de234f7aa737e46823e1c285",
+  "brand": "改哪了",
+  "claim": "对比两份 JSON 的顶层字段，只列出改动的那一行",
+  "audience": "准备上线，想知道哪项配置变了的开发者",
+  "goal": "粘贴两份配置，试着找出变化",
+  "target": 14,
+  "bpm": 120,
+  "format": "16:9",
+  "color": "#bcff68",
+  "volume": 32,
+  "music": "节拍",
+  "shots": [
+    {
+      "text": "上线前，哪项配置变了？",
+      "proof": "",
+      "asset": 0,
+      "start": 0,
+      "seconds": 2,
+      "motion": "推进",
+      "x": 50,
+      "y": 50,
+      "scale": 1.25,
+      "cut": "硬切",
+      "layout": "海报",
+      "sound": false,
+      "voice": 0,
+      "voiceStart": 0
+    },
+    {
+      "text": "把两份 JSON 放在一起",
+      "proof": "双栏输入",
+      "asset": 1,
+      "start": 0,
+      "seconds": 2.5,
+      "motion": "拉远",
+      "x": 50,
+      "y": 50,
+      "scale": 1.25,
+      "cut": "接推",
+      "layout": "海报",
+      "sound": false,
+      "voice": 0,
+      "voiceStart": 0
+    },
+    {
+      "text": "对比，再点「只看变化」",
+      "proof": "高亮后只留一行",
+      "asset": 2,
+      "start": 0,
+      "seconds": 4.5,
+      "motion": "定镜",
+      "x": 50,
+      "y": 50,
+      "scale": 1,
+      "cut": "硬切",
+      "layout": "海报",
+      "sound": false,
+      "voice": 0,
+      "voiceStart": 0
+    },
+    {
+      "text": "timeout 从 30 变成了 3",
+      "proof": "只剩变化行，两个数都可读",
+      "asset": 4,
+      "start": 0,
+      "seconds": 3,
+      "motion": "推进",
+      "x": 45,
+      "y": 23.5,
+      "scale": 1.18,
+      "cut": "硬切",
+      "layout": "特写条",
+      "sound": false,
+      "voice": 0,
+      "voiceStart": 0
+    },
+    {
+      "text": "换你的配置，试一次",
+      "proof": "",
+      "asset": 0,
+      "start": 0,
+      "seconds": 2,
+      "motion": "定镜",
+      "x": 50,
+      "y": 50,
+      "scale": 1,
+      "cut": "擦入",
+      "layout": "海报",
+      "sound": false,
+      "voice": 0,
+      "voiceStart": 0
+    }
+  ],
+  "assets": [
+    {
+      "name": "1.png",
+      "key": "8dbc7f6cb4bfbdb4e65ac8822bea9f3b8b6b603bce8f4f66bd775145c07aeb59",
+      "type": "image",
+      "note": "左右两份 JSON 配置，timeout 从 30 变成 3",
+      "duration": null
+    },
+    {
+      "name": "操作.mp4",
+      "key": "462326de5bd6b0fd8c35519c37cffab5dac326cdfb90ece3ec04ded1e187e44c",
+      "type": "video",
+      "note": "第0秒双栏输入，第1秒对比表高亮 timeout，第3秒起只剩变化行，实机截图加点击提示，无原声",
+      "duration": 4.5
+    },
+    {
+      "name": "2.png",
+      "key": "3c6b9caf58b6120b338a4e4d960b8d886aa0fc61eb564f5a32abea56f2f14033",
+      "type": "image",
+      "note": "表格正中 timeout 30 → 3 绿底高亮，上下还有四行",
+      "duration": null
+    },
+    {
+      "name": "3.png",
+      "key": "5bc72f95b2d0a7b4df08433050f06856c379add1c815c3b0eada0bf14e569b90",
+      "type": "image",
+      "note": "左上只剩 timeout 一行，30 → 3，右上重新对比",
+      "duration": null
+    }
+  ],
+  "history": []
+}

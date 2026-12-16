@@ -1,5 +1,13 @@
 # 庆庆视频工作室 · Qingqing Video Studio
 
+## V4 · 从两行台词到产品演示
+
+[在线试看三条成片](https://charlielau.github.io/qingqing-video-studio/v4/) · [工作台源码与使用说明](V4/) · [下载练习包和随课素材](https://github.com/CharlieLau/qingqing-video-studio/releases/download/v4.0.0-rc.1/qingqing-v4.zip)
+
+先解压下载的练习包，在 V4/工作室 里双击“开始制作.cmd”。选“体验样片”，第一次导出无需连接 H3。完整安装说明和已知限制见 [V4 指南](V4/README.md)。
+
+## V3 · 互动拆片与原版工程
+
 让 AI 帮你把产品演示从一句需求做到可以交付的版本。你来决定观众要记住什么，程序负责生成任务、剪辑、缓存、送审和返工。
 
 [互动拆片台](https://charlielau.github.io/qingqing-video-studio/)　·　[下载练习包与随课素材](https://github.com/CharlieLau/qingqing-video-studio/releases/tag/v3.0.0)　·　[反馈问题](https://github.com/CharlieLau/qingqing-video-studio/issues)

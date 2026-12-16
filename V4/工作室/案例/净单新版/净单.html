@@ -1,0 +1,22 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>净单 · 名单去重</title><style>
+*{box-sizing:border-box}body{margin:0 auto;background:#101116;color:#f6f6fc;font:clamp(16px,1.65vw,26px)/1.45 "Microsoft YaHei UI",sans-serif;padding:4vw 6vw;max-width:1600px}header,h2,footer,.row{display:flex;align-items:center}header{gap:1vw;margin-bottom:3vw}svg{width:3.7vw;height:3.7vw}header strong{font-size:2.3vw}header span{color:#ababbe;border-left:1px solid #393a47;padding-left:1.6vw;margin-left:.7vw;font-size:1.45vw}button{margin-left:auto;border:none;background:#775cf4;color:white;border-radius:.95vw;font:600 1.7vw "Microsoft YaHei UI";padding:1.15vw 2.25vw;cursor:pointer}button:hover{background:#8c73ff}button:active{transform:scale(.95)}main{display:grid;grid-template-columns:1fr 1fr;gap:2vw}article{background:#191a22;border:1px solid #30313f;border-radius:1.45vw;padding:1.7vw 2vw;min-width:0}h2{font-size:1.7vw;margin:0 0 1vw;border-bottom:1px solid #32333d;padding-bottom:1vw;gap:1vw}small{font:500 1.23vw "Microsoft YaHei UI";color:#adaec2;margin-left:auto}section{height:21vw;overflow:auto;scrollbar-width:thin}.row{height:3.45vw;border-radius:.5vw;padding:0 1vw;gap:2vw;font-weight:600}.row i{font:1.25vw Consolas;color:#9596aa}.row span{margin-left:auto;font-size:1.24vw;font-weight:500}.removed{background:#402832;color:#ff9e90}.removed i{color:#ff9e90}.kept span,#count{color:#74e0c0}.kept{border-bottom:1px solid #282934}.empty{height:100%;display:grid;place-content:center;justify-items:center;gap:1.15vw;color:#989bb0;font-size:1.42vw}.empty svg{width:5vw;height:5vw}footer{margin-top:2.2vw;gap:2.2vw;color:#b9bbca;font-size:1.45vw}b{color:#f3f3fb}em{font-style:normal;color:#ff9e90}textarea{width:100%;height:100%;font:inherit;color:white;background:#111218;border:1px solid #8176ea;padding:6px}#edit{background:transparent;color:#b8adff;font-size:1.3vw;padding:0;margin:0 0 0 1vw}#edit:hover{text-decoration:underline}
+@media(max-width:700px){main{grid-template-columns:1fr}header strong,h2,button{font-size:4vw}header span,small,.row span,.row i,footer,#edit,.empty{font-size:3vw}section{height:48vw}.row{height:8vw}article{padding:4vw}footer{flex-wrap:wrap}header svg{width:7vw;height:7vw}}
+</style>
+<header><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#775cf4"/><path d="M12 14H36M12 24h15M12 34h8" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/><path d="m26 33 4 4 9-11" stroke="#8bf9da" stroke-width="4" fill="none"/></svg><strong>净单</strong><span>按原顺序保留首次出现的行</span><button id=go>一键去重　→</button></header>
+<main><article><h2>原始名单<small id=n></small><button id=edit>编辑</button></h2><section id=src></section></article><article><h2>去重结果<small id=count></small></h2><section id=dst></section></article></main><footer></footer>
+<script>
+let names=['陈星','林一','陈星','周舟','安然','林一'],editing=false
+const q=s=>document.querySelector(s)
+function row(el,i,name,tag='',cl=''){let r=document.createElement('div');r.className='row '+cl;for(let [k,v] of [['i',String(i+1).padStart(2,'0')],['strong',name],['span',tag]]){let x=document.createElement(k);x.textContent=v;r.append(x)}q(el).append(r)}
+function show(done){
+q('#src').replaceChildren();q('#dst').replaceChildren();let seen=new Map()
+names.forEach((x,i)=>{let dup=seen.has(x);row('#src',i,x,done&&dup?'重复第 '+(seen.get(x)+1)+' 行':'',done&&dup?'removed':'');if(!dup){seen.set(x,i);if(done)row('#dst',seen.size-1,x,'✓　保留','kept')}})
+q('#n').textContent=names.length+' 行';q('#count').textContent=done?seen.size+' 行':''
+if(!done)q('#dst').innerHTML='<div class=empty><svg viewBox="0 0 64 64" fill="none" stroke="#75788d" stroke-width="2.5"><rect x="14" y="7" width="36" height="50" rx="6"/><path d="M22 20h20M22 29h13M22 38h10"/></svg>处理后的名单会显示在这里</div>'
+q('footer').innerHTML=done?'<b>原始　'+names.length+' 行</b>→ <span style="color:#74e0c0">保留　'+seen.size+' 行</span><em>移除　'+(names.length-seen.size)+' 行</em>':'每行一条记录，空行会自动忽略。'
+}
+function save(){if(editing){names=q('textarea').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);editing=false;q('#edit').textContent='编辑'}}
+q('#edit').onclick=()=>{if(editing){save();show(false);return}editing=true;q('#src').innerHTML='<textarea aria-label="编辑名单"></textarea>';q('textarea').value=names.join('\n');q('textarea').focus();q('#edit').textContent='完成'}
+q('#go').onclick=()=>{save();show(true)}
+show(false)
+</script></html>

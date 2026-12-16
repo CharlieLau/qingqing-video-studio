@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>庆庆 · 口播工作室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f1;color:#192e32;font:15px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1130px;margin:auto;padding:26px 28px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:24px}b.logo{display:inline-grid;place-items:center;width:39px;height:39px;border-radius:13px;background:#134d48;color:#f9ebc9;margin-right:12px}header strong{font-size:21px}small,.muted{color:#566c6e;font-size:13px}section{display:grid;grid-template-columns:39% 1fr;gap:22px}article,aside{background:white;border-radius:22px;border:1px solid #dde3dd;padding:24px;min-width:0}aside{align-self:start;position:sticky;top:12px;background:#152e35;color:white}video{width:100%;aspect-ratio:9/16;max-height:55vh;display:block;background:#0c2026;border-radius:12px;margin:14px auto}button,select,input,textarea,.btn{font:inherit;border-radius:10px;color:inherit;background:#f7f9f8;padding:9px 13px;border:1px solid #cfdad7;min-width:0}input,textarea{width:100%}textarea{resize:vertical;line-height:1.85;min-height:115px}button,.btn,summary,select{cursor:pointer}button:hover,.btn:hover{border-color:#00836a}button.active,.primary{background:#0b6558;color:white;border-color:#0b6558}.primary{font-weight:bold;padding:12px 25px}button:disabled{opacity:.55}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}aside small{color:#bcd4d2}aside button{color:#143837;background:#e1f2eb;border:0}details{border-top:1px solid #e3eae6;padding:14px 0}summary{font-weight:bold}p{margin:8px 0 14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}#status{color:#9b421b;overflow-wrap:anywhere}.chip{background:#dceee5;color:#196553;border-radius:20px;padding:4px 12px;font-size:13px}.bar{margin:16px 0;display:flex;gap:7px;flex-wrap:wrap}.pad{margin-top:20px}.entry{padding:14px 0;border-top:1px solid #e3eae6}#clock{font-variant-numeric:tabular-nums;color:#ffe0a4}input[type=file]{display:none}#history{max-height:340px;overflow:auto}@media(max-width:760px){section{display:block}aside{position:static;margin-bottom:12px}main{padding:12px}article,aside{padding:16px}video{max-height:45vh}}
+header a{color:#c8bfff;text-decoration:none;padding:7px 12px;border:1px solid #474453;border-radius:8px}header a:hover{background:#343145}</style>
+<main><header><strong><b class="logo">庆</b>庆庆视频工作室</strong><a href="/">返回口播创作</a><span class="chip">本机剪辑　/　24 fps</span></header>
+<section><aside><div class="row"><strong id="which">原片</strong><span id="clock">0.000 s</span></div><video controls playsinline id="viewer"></video><div class="row"><button id="back">回看原片</button><button id="folder" hidden>打开作品目录</button></div><div class="bar"><button id="prev">−1 帧</button><button id="next">+1 帧</button><button id="slow">半速听</button></div><p><small>原片用于找切点。改完参数设置后，点导出查看实际效果。成片里的字幕已压进画面。</small></p><small id="duration"></small></aside>
+<div><article><h2>01　选一段有声音的口播</h2><div class="bar"><button data-t="A">原片 A</button><button data-t="B">原片 B</button><button data-t="C">原片 C</button><label class="btn">导入视频<input type="file" id="clip" accept="video/mp4"></label></div>
+<p class="muted">切换原片会重置本次未导出的设置。自选一条竖屏 9:16 MP4，1～90 秒，最多 240 MB。素材仅保存在本机 media 目录。</p>
+<div class="row"><h2>02　标题与字幕</h2><select id="style" aria-label="标题色"><option value="warm">暖金</option><option value="mint">薄荷</option></select></div>
+<input id="title" maxlength="13" placeholder="观众为什么要看？最多 13 字" aria-label="常驻标题"><h3>字幕时间　<small>每行填原片开始秒、结束秒、字幕</small></h3>
+<textarea id="subs" rows="3" aria-label="字幕" placeholder="0.2 1.8 第一句话"></textarea>
+<p class="muted">每句最多 13 字。自录视频需手填，时间按最近一帧对齐。</p>
+<details><summary>03　停顿与保护</summary><p class="muted">默认不剪。两个时间用空格分隔。保护区与删除区相交时会拒绝导出。</p><div class="two"><label>保护气口<input id="keep" placeholder="4.5 5.125"></label><label>删除空档<input id="cut" placeholder="4.625 5"></label></div></details>
+<details><summary>04　录屏覆盖</summary><p class="muted">录屏从头起，静音覆盖原画，人声继续。覆盖与删减分开练习。</p><div class="row"><label class="btn">导入录屏<input type="file" id="screen" accept="video/mp4"></label><small id="screeninfo">未选录屏</small></div><h3>原片开始秒和结束秒（清空即取消覆盖）</h3><input aria-label="覆盖范围" id="over" placeholder="1.25 3.75"></details>
+<div class="row pad"><label>配乐　<select id="music"><option value="none">无</option><option value="flat">常响</option><option value="duck">人声时压低</option></select></label><button id="go" class="primary">导出成片</button></div>
+<p id="status" role="status"></p></article>
+<article class="pad"><h2>我的作品</h2><p class="muted">重开会核对素材指纹并恢复设置。用作模板只沿用标题颜色和配乐模式。</p><div id="history"></div></article></div></section></main>
+<script>
+const $=id=>document.getElementById(id),key='@@KEY@@',base='/'+key+'/',video=$('viewer');
+let takes=[],src,screen='',active='';
+async function api(action,body){
+ const r=await fetch(base+action,body===undefined?{}:{method:'POST',headers:{'X-Studio':key},body:body instanceof File?body:JSON.stringify(body)});
+ const j=await r.json();if(!r.ok)throw Error(j.error);return j
+}
+function msg(s){$('status').textContent=s}
+function play(path,name,id=''){video.src=base+path;$('which').textContent=name;active=id;$('folder').hidden=!id}
+function raw(){play('src/'+src.key,'原片 '+(src.key.length===1?src.key:'· 自选'));$('duration').textContent='原片 '+src.frames+' 帧 · '+(src.frames/24).toFixed(3)+' 秒'}
+function set(p){
+ src=p;screen=p.screen||'';$('screeninfo').textContent=screen?'已选录屏':'未选录屏';
+ for(const id of ['title','subs','music','style','keep','cut','over'])$(id).value=Array.isArray(p[id])?p[id].join(' '):p[id]||({music:'none',style:'warm'})[id]||'';
+ document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('active',b.dataset.t===p.key));raw();msg('')
+}
+for(let [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>{video.pause();video.currentTime=Math.max(0,Math.min(video.duration,(Math.round(video.currentTime*24)+n)/24))};
+$('slow').onclick=()=>{video.playbackRate=video.playbackRate===1?.5:1;$('slow').textContent=video.playbackRate===1?'半速听':'恢复原速'};
+video.onloadedmetadata=()=>{$('slow').textContent='半速听'};
+video.ontimeupdate=()=>$('clock').textContent=video.currentTime.toFixed(3)+' s';
+$('back').onclick=raw;$('folder').onclick=()=>api('open',active).catch(e=>msg(e.message));
+for(const id of ['clip','screen'])$(id).onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{msg('正在检查素材…');let p=await api(id,f);if(id==='clip'){set(p);msg('已换口播，请重新填写标题和字幕。')}else{screen=p.key;$('screeninfo').textContent=f.name+' · '+p.frames+' 帧';msg('已载入，请填覆盖时间')}}catch(err){msg(err.message)}finally{e.target.value=''}
+};
+function historyList(items){
+ $('history').replaceChildren();if(!items.length)$('history').textContent='导出第一条视频后，版本会保存在这里。';
+ for(const it of items){
+ let row=document.createElement('div');row.className='entry';let s=document.createElement('strong');s.textContent=it.title+'　'+it.id;row.append(s);let bar=document.createElement('div');bar.className='bar';row.append(bar);
+ for(let [name,action] of [['播放',()=>play('play/'+it.id,'仅播放成片 · '+it.id+'（编辑区未切换，需改请点重开）',it.id)],['重开',async()=>set(await api('load/'+it.id))],['用作模板',()=>{$('music').value=it.music;$('style').value=it.style;msg('已套用配乐模式和标题颜色')}]]){
+ let b=document.createElement('button');b.textContent=name;if(it.agent&&name==='重开'){b.disabled=true;b.textContent='请在我的项目重开'}b.onclick=async()=>{try{await action();window.scrollTo(0,0)}catch(e){msg(e.message)}};bar.append(b)}
+ $('history').append(row)}
+}
+$('go').onclick=async()=>{
+ try{
+ if(!$('title').value.trim()){$('title').focus();throw Error('请先在 02 填写 1～13 字标题。')}
+ if(screen&&!$('over').value.trim()&&!confirm('未填写覆盖范围，这次成片和制作单都不会使用录屏。继续仅导出口播吗？')){ $('over').closest('details').open=true;$('over').focus();return }
+ let p={key:src.key,frames:src.frames,sourceHash:src.sourceHash,screen:$('over').value.trim()?screen:''};
+ for(const id of ['title','subs','music','style'])p[id]=$(id).value.trim();
+ for(const id of ['keep','cut','over'])p[id]=$(id).value.trim()?$(id).value.trim().split(/\s+/).map(Number):null;
+ $('go').disabled=true;msg('正在渲染，请保持终端开启…');let r=await api('render',p);historyList(r.items);play('play/'+r.id,'成片 · '+r.frames+' 帧',r.id);msg('已保存到 工作室/作品/'+r.id);window.scrollTo(0,0)
+ }catch(e){msg(e.message)}finally{$('go').disabled=false}
+};
+api('init').then(d=>{takes=d.takes;document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>set(takes.find(p=>p.key===b.dataset.t)));set(takes[0]);historyList(d.items)}).catch(e=>msg(e.message))
+</script></html>
