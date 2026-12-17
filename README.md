@@ -2,7 +2,7 @@
 
 ## V4 · 从两行台词到产品演示
 
-[在线试看三条成片](https://charlielau.github.io/qingqing-video-studio/v4/) · [工作台源码与使用说明](V4/) · [下载练习包和随课素材](https://github.com/CharlieLau/qingqing-video-studio/releases/download/v4.0.0-rc.2/qingqing-v4-review-1217.zip)
+[在线试看三条成片](https://charlielau.github.io/qingqing-video-studio/v4/) · [工作台源码与使用说明](V4/) · [下载练习包和随课素材](https://github.com/CharlieLau/qingqing-video-studio/releases/download/v4.0.0-rc.2/qingqing-v4-ear-1217.zip)
 
 先解压下载的练习包，在 V4/工作室 里双击“开始制作.cmd”。选“体验样片”，第一次导出无需连接 H3。完整安装说明和已知限制见 [V4 指南](V4/README.md)。
 

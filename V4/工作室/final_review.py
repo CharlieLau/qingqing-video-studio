@@ -102,6 +102,11 @@ def attach(item):
     need(item['decision'] in ('自检通过','返工','待核实') and item['comment'].strip(),'请写清决定与理由')
     item['hash']=r['video_sha256']
     item.pop('evidence',None)
+    item.pop('soundEvidence',None)
+    if item.get('listening'):
+        x=actor.read(actor.DATA/'listens'/(ident(item['listening'])+'.json'))
+        need(x['version']==item['version'] and x['hashes'][0]==item['hash'],'听音记录属于另一版')
+        item['soundEvidence']=x
     for field,folder in [('check','checks'),('observation','observations')]:
         if not item.get(field):continue
         x=actor.read(actor.DATA/folder/(ident(item[field])+'.json'))

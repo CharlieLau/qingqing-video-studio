@@ -162,6 +162,14 @@ def upload(kind,raw):
         f.replace(dest)
     return key
 def action(op,p):
+    if op=='listen':
+        import hearing
+        return hearing.listen(p)
+    if op=='listenVersions':
+        return sorted([f.parent.name for f in rr.OUT.glob('*/制作单.json') if re.fullmatch(r'\d{8}-\d{6}-[0-9a-f]{8}',f.parent.name)],reverse=True)
+    if op=='listenPick':
+        import hearing
+        return hearing.pick(p)
     if op in ('look','inspectFinal'):
         import final_review as final
         return final.look(p) if op=='look' else final.inspect(p['version'])

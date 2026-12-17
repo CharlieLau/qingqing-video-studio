@@ -50,8 +50,18 @@ def retime(f,g,out):
     stop=t+min(delta,0)
     cmd=['ffmpeg','-v','error','-y','-i',str(f)]
     v=f'[0:v]trim=end_frame={a},setpts=PTS-STARTPTS[v0];[0:v]trim=start_frame={a}:end_frame={b},setpts=(PTS-STARTPTS)*{b-a+delta}/{b-a},fps=24,tpad=stop_mode=clone:stop_duration=2,trim=end_frame={b-a+delta},setpts=N/(24*TB)[v1];[0:v]trim=start_frame={b},setpts=PTS-STARTPTS[v2];[v0][v1][v2]concat=n=3:v=1:a=0[v]'
-    pad=f',apad=pad_len={delta*2000}' if delta>0 else ''
-    audio=f'[0:a]aresample=48000,asplit=2[l][r];[l]atrim=end_sample={stop*2000},asetpts=PTS-STARTPTS{pad}[a0];[r]atrim=start_sample={t*2000},asetpts=PTS-STARTPTS[a1];[a0][a1]concat=n=2:v=0:a=1[a]'
+    # Keep the room tone. Each crossfade consumes 720 samples (15 ms).
+    cut=stop*2000
+    left=f'[l]atrim=end_sample={cut+360},asetpts=PTS-STARTPTS[a0];'
+    right=f'[r]atrim=start_sample={t*2000-360},asetpts=PTS-STARTPTS[a1];'
+    fade='acrossfade=ns=720:c1=qsin:c2=qsin'
+    if delta<0:
+        audio='[0:a]aresample=48000,asplit=2[l][r];'+left+right+f'[a0][a1]{fade}[a]'
+    else:
+        # Loop only the protected interior. Never repeat either syllable.
+        room_samples=(b-a)*2000
+        mid=f'[m]atrim=start_sample={a*2000}:end_sample={b*2000},asetpts=PTS-STARTPTS,areverse,aloop=loop=5:size={room_samples},atrim=end_sample={delta*2000+720},asetpts=PTS-STARTPTS[room];'
+        audio='[0:a]aresample=48000,asplit=3[l][r][m];'+left+right+mid+f'[a0][room]{fade}[am];[am][a1]{fade}[a]'
     rr.run(cmd+['-filter_complex',v+';'+audio,'-map','[v]','-map','[a]','-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-r','24','-c:a','aac','-b:a','192k','-movflags','+faststart',str(out)])
     need(rr.probe(out)==n+delta,'修订帧数异常')
     return delta

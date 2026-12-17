@@ -68,7 +68,13 @@ def resolve(pin,s,refs,ix):
     from agent_api import ident
     job=read(DATA/'jobs'/(ident(pin['job'])+'.json'))
     orig=read(DATA/'performance'/(ident(pin['report'])+'.json'))
-    if job['mode']=='retry':
+    if pin.get('listening'):
+        import hearing
+        need(hearing.pick(pin)==pin,'听音选择已变')
+        orig=hearing.trial(pin['report'])
+        if pin['key']==orig['original']!=orig['key']:
+            orig=dict(orig,key=orig['original'],frames=probe(rr.file(orig['original'])),visual={},issues=['选回原片，需复核表演'])
+    elif job['mode']=='retry':
         need(job['state']=='完成' and any(c['report']==orig for c in job['candidates']),'候选不属于本次重拍')
     else:receipt(job,orig)
     need(job['refs']==refs and job['project']['sample']==ix and job['project']['shots'][ix]==s
@@ -87,3 +93,4 @@ def finish(j,image,voice,update):
     update(state='完成',key=win['key'],frames=win['frames'],subs=best['subs'],winner=win,
            issues=[] if passed(win) else ['已择优，仍有动作待人工确认'],
            note='选用'+('原版' if win['key']==r['key'] else '重拍版')+(' · 表演通过' if passed(win) else ' · 仍需复核'))
+
